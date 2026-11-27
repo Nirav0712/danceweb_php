@@ -28,7 +28,8 @@ $excludePatterns = [
     '/\.env$/', // do not bundle active development .env with local secrets
     '/check_tables\.php/',
     '/check_columns\.php/',
-    '/tests/',
+    '/dist-hostinger/',
+    '/storage\/logs\/.+\.log$/',
 ];
 
 $files = new RecursiveIteratorIterator(
