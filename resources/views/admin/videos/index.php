@@ -595,7 +595,7 @@ function extractInstagramShortcodeClient(raw) {
         var u = new URL(val);
         var host = u.hostname.toLowerCase();
         if (['instagram.com','www.instagram.com','m.instagram.com'].indexOf(host) === -1) return null;
-        var m = u.pathname.match(/^\/(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
+        var m = u.pathname.match(/^\/(?:[A-Za-z0-9._]+\/)?(reel|reels|p|tv)\/([A-Za-z0-9_-]+)/);
         return m ? m[2] : null;
     } catch (e) {
         return null;
@@ -679,7 +679,7 @@ function openEditReelModal(r) {
     document.getElementById('editReelModal').classList.remove('hidden');
 }
 </script>
-<script async src="https://www.instagram.com/embed.js"></script>
+<script async src="https://www.instagram.com/embed.js" onload="if(window.instgrm&&window.instgrm.Embeds){window.instgrm.Embeds.process();}"></script>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../../layouts/admin.php';

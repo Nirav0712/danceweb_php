@@ -1019,12 +1019,12 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                                         ></iframe>
                                     </div>
                                 <?php else: ?>
-                                    <div class="w-full min-h-[480px] max-h-[600px] bg-white relative overflow-y-auto flex items-start justify-center p-2">
+                                    <div class="w-full min-h-[480px] max-h-[600px] bg-white relative overflow-auto flex items-start justify-center p-2">
                                         <blockquote
                                             class="instagram-media"
                                             data-instgrm-permalink="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/"
                                             data-instgrm-version="14"
-                                            style="background:#FFF; border:0; border-radius:12px; margin:0 auto; max-width:100%; min-width:100%; width:100%;"
+                                            style="background:#FFF; border:0; border-radius:12px; margin:0 auto; max-width:540px; min-width:326px; width:100%;"
                                         >
                                             <a href="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/" target="_blank" rel="noreferrer">
                                                 Loading Instagram Reel...
@@ -1107,7 +1107,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
             <button type="button" onclick="closeInstagramReelModal()" class="p-2 rounded-full bg-white/10 hover:bg-pink-600 text-white transition-colors shrink-0 cursor-pointer">✕</button>
         </div>
 
-        <div id="igReelModalBody" class="w-full min-h-[420px] max-h-[78vh] bg-black relative flex items-center justify-center overflow-y-auto"></div>
+        <div id="igReelModalBody" class="w-full min-h-[420px] max-h-[78vh] bg-black relative flex items-start justify-center overflow-auto"></div>
 
         <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
             <button type="button" onclick="prevModalReel()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">← Prev</button>
@@ -1147,7 +1147,8 @@ function renderModalReel() {
         body.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(item.shortcode) + '?autoplay=1&rel=0&modestbranding=1" title="' + (item.title || 'Reel').replace(/"/g, '&quot;') + '" class="w-full aspect-[9/16] max-h-[78vh] border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
     } else if (item.shortcode) {
         if (window.instgrm && window.instgrm.Embeds) {
-            body.innerHTML = '<div class="w-full bg-white p-2 flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/" data-instgrm-version="14" style="margin:0 auto; width:100%; min-width:100%; max-width:100%;"></blockquote></div>';
+            const igPermalink = 'https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/';
+            body.innerHTML = '<div class="w-full bg-white p-2 flex justify-center"><blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="' + igPermalink + '" data-instgrm-version="14" style="margin:0 auto; width:100%; min-width:326px; max-width:540px;"><a href="' + igPermalink + '" target="_blank" rel="noreferrer">Open Reel on Instagram</a></blockquote></div>';
             window.instgrm.Embeds.process();
         } else {
             body.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/embed/captioned/" title="' + (item.title || 'Instagram Reel').replace(/"/g, '&quot;') + '" class="w-full min-h-[560px] h-[75vh] border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
@@ -1202,7 +1203,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function calcLayout() {
         const w = window.innerWidth;
-        itemsPerView = (w >= 1024) ? 4 : (w >= 640 ? 2 : 1);
+        itemsPerView = (w >= 1024) ? 3 : (w >= 640 ? 2 : 1);
         slides.forEach(s => { s.style.width = (100 / itemsPerView) + '%'; });
         const maxIdx = Math.max(0, totalSlides - itemsPerView);
         if (currentIndex > maxIdx) currentIndex = maxIdx;
@@ -1305,7 +1306,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 </script>
-<script async src="https://www.instagram.com/embed.js"></script>
+<script async src="https://www.instagram.com/embed.js" onload="if(window.instgrm&&window.instgrm.Embeds){window.instgrm.Embeds.process();}"></script>
 
 <!-- Words From Our Families / Parent Reflections (SS 1 Reference Design) -->
 <?php if (!empty($testimonials)):

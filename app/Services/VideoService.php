@@ -169,7 +169,7 @@ class VideoService
         }
 
         $path = $parts['path'] ?? '';
-        if (preg_match('#^/(reel|reels|p|tv)/([A-Za-z0-9_-]+)#', $path, $matches)) {
+        if (preg_match('#^/(?:[A-Za-z0-9._]+/)?(reel|reels|p|tv)/([A-Za-z0-9_-]+)#', $path, $matches)) {
             return $matches[2];
         }
 
