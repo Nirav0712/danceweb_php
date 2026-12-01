@@ -870,41 +870,64 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
-<!-- Instagram Reels Showcase (Directly Above Parent Reviews) -->
+<!-- Instagram Reels Slider & In-Website Player (Directly Above Parent Reviews) -->
 <?php
 $igProfileUrl = $settings['instagram_url'] ?? 'https://www.instagram.com/dynamice_academy/';
 $igReelsFeedUrl = rtrim($igProfileUrl, '/') . '/reels/';
 $activeReels = $instagramReels ?? [];
 $fallbackReelHighlights = [
     [
+        'id' => 'hl-1',
         'title' => 'Traditional Garba Choreography',
         'caption' => 'Young performers synchronized in traditional folk rhythm & attire.',
         'image' => '/assets/gallery/1.jpg',
+        'shortcode' => null,
     ],
     [
+        'id' => 'hl-2',
         'title' => 'International Stage Rehearsal',
         'caption' => 'Behind-the-scenes energy before representing India abroad.',
         'image' => '/assets/gallery/2.jpg',
+        'shortcode' => null,
     ],
     [
+        'id' => 'hl-3',
         'title' => 'Classical Mudra & Footwork',
         'caption' => 'Grace, poise, and discipline nurtured from age 4 to 14.',
         'image' => '/assets/gallery/3.jpg',
+        'shortcode' => null,
     ],
     [
+        'id' => 'hl-4',
         'title' => 'Annual Stage Production Finale',
         'caption' => 'Vibrant moments from Dynamice Children Academy recitals.',
         'image' => '/assets/gallery/4.jpg',
+        'shortcode' => null,
+    ],
+    [
+        'id' => 'hl-5',
+        'title' => 'World Record Mass Recital',
+        'caption' => 'Over 200 young artists performing synchronized Gujarati folk dance.',
+        'image' => '/assets/gallery/5.jpg',
+        'shortcode' => null,
+    ],
+    [
+        'id' => 'hl-6',
+        'title' => 'Folk Heritage Ensemble',
+        'caption' => 'Preserving authentic Indian culture for the next generation.',
+        'image' => '/assets/gallery/6.jpg',
+        'shortcode' => null,
     ],
 ];
+$reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
 ?>
-<section id="instagram-reels-section" class="py-16 sm:py-24 bg-gradient-to-b from-[#fff5f9] via-white to-[#fafbfc] relative overflow-hidden w-full">
+<section id="instagram-reels-section" class="py-16 sm:py-24 bg-gradient-to-b from-[#fff5f9] via-white to-[#fafbfc] relative overflow-hidden w-full select-none">
     <div class="absolute -top-20 left-10 w-96 h-96 bg-pink-500/15 rounded-full blur-[100px] pointer-events-none"></div>
     <div class="absolute -bottom-20 right-10 w-96 h-96 bg-purple-500/15 rounded-full blur-[100px] pointer-events-none"></div>
 
     <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 relative z-10">
-        <!-- Section Header -->
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+        <!-- Section Header + Slider Controls -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-pink-100 pb-6">
             <div class="space-y-3 max-w-2xl">
                 <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-pink-50 text-pink-700 border border-pink-200 shadow-2xs">
                     <svg class="w-3.5 h-3.5 text-pink-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg>
@@ -914,96 +937,331 @@ $fallbackReelHighlights = [
                     Reels &amp; Stage Highlights
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600">
-                    Watch short vertical reels from our studio practice sessions, vibrant Garba recitals, and cultural tours.
+                    Slide through our short performance reels and click play to watch directly inside the website.
                 </p>
             </div>
 
-            <a
-                href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>"
-                target="_blank"
-                rel="noreferrer"
-                class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:from-pink-700 hover:to-amber-600 shadow-lg shadow-pink-500/25 hover:scale-105 transition-all self-start md:self-auto"
-            >
-                <span>Follow @dynamice_academy ↗</span>
-            </a>
+            <div class="flex items-center gap-3 shrink-0">
+                <a
+                    href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>"
+                    target="_blank"
+                    rel="noreferrer"
+                    class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold text-pink-700 bg-pink-50 hover:bg-pink-100 border border-pink-200 transition-all"
+                >
+                    <span>@dynamice_academy ↗</span>
+                </a>
+
+                <div class="flex items-center gap-2">
+                    <button
+                        type="button"
+                        id="reels-prev-btn"
+                        class="p-2.5 sm:p-3 rounded-full bg-white hover:bg-pink-600 text-slate-800 hover:text-white border border-slate-200 hover:border-pink-600 transition-all shadow-md cursor-pointer"
+                        aria-label="Previous reel slide"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button
+                        type="button"
+                        id="reels-next-btn"
+                        class="p-2.5 sm:p-3 rounded-full bg-white hover:bg-pink-600 text-slate-800 hover:text-white border border-slate-200 hover:border-pink-600 transition-all shadow-md cursor-pointer"
+                        aria-label="Next reel slide"
+                    >
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                    <button
+                        type="button"
+                        id="reels-pause-btn"
+                        class="p-2.5 sm:p-3 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer shadow-xs"
+                        title="Pause / Resume reel slider"
+                        aria-label="Pause / Resume reel slider"
+                    >
+                        <svg id="reels-pause-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                        <svg id="reels-play-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <?php if (!empty($activeReels)): ?>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <?php foreach (array_slice($activeReels, 0, 8) as $reel): ?>
-                    <div class="group relative rounded-3xl overflow-hidden bg-white border border-white/90 shadow-xl shadow-pink-500/10 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
-                        <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
-                        <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
-                            <iframe
-                                src="https://www.instagram.com/reel/<?= htmlspecialchars($reel['shortcode'], ENT_QUOTES, 'UTF-8') ?>/embed/"
-                                title="<?= htmlspecialchars($reel['title'], ENT_QUOTES, 'UTF-8') ?>"
-                                class="w-full h-full border-0"
-                                loading="lazy"
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                allowfullscreen
-                            ></iframe>
-                        </div>
-                        <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <h3 class="font-bold text-sm text-slate-900 truncate"><?= htmlspecialchars($reel['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                                <?php if (!empty($reel['caption'])): ?>
-                                    <p class="text-xs text-slate-500 truncate mt-0.5"><?= htmlspecialchars($reel['caption'], ENT_QUOTES, 'UTF-8') ?></p>
-                                <?php endif; ?>
+        <!-- Horizontal Slider Window -->
+        <div class="relative overflow-hidden w-full py-2" id="reels-slider-window">
+            <div id="reels-slider-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(0%);">
+                <?php foreach ($reelsForSlider as $idx => $reel):
+                    $hasShortcode = !empty($reel['shortcode']);
+                    $rTitle = $reel['title'] ?? 'Instagram Reel';
+                    $rCaption = $reel['caption'] ?? '';
+                ?>
+                    <div class="reels-slide-item flex-none px-2.5 sm:px-3" style="width: 25%;">
+                        <?php if ($hasShortcode): ?>
+                            <div class="h-full rounded-3xl overflow-hidden bg-white border border-pink-100/90 shadow-xl shadow-pink-500/10 hover:shadow-2xl transition-all duration-300 flex flex-col justify-between">
+                                <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
+                                <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
+                                    <iframe
+                                        src="https://www.instagram.com/reel/<?= htmlspecialchars($reel['shortcode'], ENT_QUOTES, 'UTF-8') ?>/embed/"
+                                        title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                        class="w-full h-full border-0"
+                                        loading="lazy"
+                                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                        allowfullscreen
+                                    ></iframe>
+                                </div>
+                                <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <h3 class="font-bold text-sm text-slate-900 truncate"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
+                                        <?php if ($rCaption !== ''): ?>
+                                            <p class="text-xs text-slate-500 truncate mt-0.5"><?= htmlspecialchars($rCaption, ENT_QUOTES, 'UTF-8') ?></p>
+                                        <?php endif; ?>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onclick="openInstagramReelModal(<?= $idx ?>)"
+                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[11px] font-bold shadow-sm hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
+                                        title="Play in full player inside website"
+                                    >
+                                        <span>▶ Play</span>
+                                    </button>
+                                </div>
                             </div>
-                            <a
-                                href="<?= htmlspecialchars($reel['reel_url'], ENT_QUOTES, 'UTF-8') ?>"
-                                target="_blank"
-                                rel="noreferrer"
-                                class="px-3 py-1.5 rounded-full bg-pink-50 text-pink-600 hover:bg-pink-600 hover:text-white text-xs font-bold transition-colors shrink-0"
+                        <?php else: ?>
+                            <button
+                                type="button"
+                                onclick="openInstagramReelModal(<?= $idx ?>)"
+                                class="w-full group relative aspect-[9/16] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-pink-500/25 hover:-translate-y-2 transition-all duration-300 border-2 border-white bg-slate-900 block text-left cursor-pointer"
                             >
-                                ↗
-                            </a>
-                        </div>
+                                <img
+                                    src="<?= htmlspecialchars($reel['image'], ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/35"></div>
+                                <div class="absolute top-4 inset-x-4 flex items-center justify-between">
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
+                                        <span>@dynamice_academy</span>
+                                    </span>
+                                    <span class="px-2 py-1 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white text-[10px] font-bold shadow-md">
+                                        REEL
+                                    </span>
+                                </div>
+                                <div class="absolute inset-0 flex items-center justify-center">
+                                    <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/60 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-amber-500 transition-all duration-300">
+                                        <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+                                <div class="absolute bottom-0 inset-x-0 p-5 text-white space-y-1.5">
+                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-300">
+                                        ▶ Click to Play Reel
+                                    </div>
+                                    <h3 class="font-extrabold text-base leading-snug"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
+                                    <p class="text-xs text-gray-300 line-clamp-2"><?= htmlspecialchars($rCaption, ENT_QUOTES, 'UTF-8') ?></p>
+                                </div>
+                            </button>
+                        <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
             </div>
-        <?php else: ?>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <?php foreach ($fallbackReelHighlights as $hl): ?>
-                    <a
-                        href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>"
-                        target="_blank"
-                        rel="noreferrer"
-                        class="group relative aspect-[9/16] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-pink-500/25 hover:-translate-y-2 transition-all duration-300 border-2 border-white bg-slate-900 block"
-                    >
-                        <img
-                            src="<?= htmlspecialchars($hl['image'], ENT_QUOTES, 'UTF-8') ?>"
-                            alt="<?= htmlspecialchars($hl['title'], ENT_QUOTES, 'UTF-8') ?>"
-                            loading="lazy"
-                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
-                        >
-                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/35"></div>
-                        <div class="absolute top-4 inset-x-4 flex items-center justify-between">
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
-                                <span>@dynamice_academy</span>
-                            </span>
-                            <span class="px-2 py-1 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white text-[10px] font-bold shadow-md">
-                                REEL
-                            </span>
-                        </div>
-                        <div class="absolute inset-0 flex items-center justify-center">
-                            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/60 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-amber-500 transition-all duration-300">
-                                <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                            </div>
-                        </div>
-                        <div class="absolute bottom-0 inset-x-0 p-5 text-white space-y-1.5">
-                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-300">
-                                ✨ Watch Reel on Instagram
-                            </div>
-                            <h3 class="font-extrabold text-base leading-snug"><?= htmlspecialchars($hl['title'], ENT_QUOTES, 'UTF-8') ?></h3>
-                            <p class="text-xs text-gray-300 line-clamp-2"><?= htmlspecialchars($hl['caption'], ENT_QUOTES, 'UTF-8') ?></p>
-                        </div>
-                    </a>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
+        </div>
+
+        <!-- Bottom Dots -->
+        <div class="mt-8 flex items-center justify-center">
+            <div id="reels-dots-container" class="flex items-center gap-1.5"></div>
+        </div>
     </div>
 </section>
+
+<!-- In-Website Instagram Reel Theater Modal -->
+<div id="igReelModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4" onclick="closeInstagramReelModal()">
+    <div onclick="event.stopPropagation()" class="relative w-full max-w-md bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800 flex flex-col">
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 text-white">
+            <div class="min-w-0 pr-3">
+                <h3 id="igReelModalTitle" class="font-bold text-sm truncate"></h3>
+                <p id="igReelModalCaption" class="text-[11px] text-slate-400 truncate"></p>
+            </div>
+            <button type="button" onclick="closeInstagramReelModal()" class="p-2 rounded-full bg-white/10 hover:bg-pink-600 text-white transition-colors shrink-0 cursor-pointer">✕</button>
+        </div>
+
+        <div id="igReelModalBody" class="aspect-[9/16] w-full max-h-[75vh] bg-black relative flex items-center justify-center overflow-hidden"></div>
+
+        <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
+            <button type="button" onclick="prevModalReel()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">← Prev</button>
+            <span id="igReelModalCounter" class="text-[11px] text-slate-400 font-mono"></span>
+            <button type="button" onclick="nextModalReel()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">Next →</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const REELS_SLIDER_DATA = <?= json_encode(array_values($reelsForSlider), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT) ?>;
+let currentModalReelIdx = 0;
+let reelsSliderPausedByModal = false;
+
+function openInstagramReelModal(idx) {
+    if (!REELS_SLIDER_DATA || REELS_SLIDER_DATA.length === 0) return;
+    currentModalReelIdx = Math.max(0, Math.min(idx, REELS_SLIDER_DATA.length - 1));
+    reelsSliderPausedByModal = true;
+    renderModalReel();
+    document.getElementById('igReelModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function renderModalReel() {
+    const item = REELS_SLIDER_DATA[currentModalReelIdx];
+    if (!item) return;
+    document.getElementById('igReelModalTitle').textContent = item.title || 'Instagram Reel';
+    document.getElementById('igReelModalCaption').textContent = item.caption || '@dynamice_academy';
+    document.getElementById('igReelModalCounter').textContent = (currentModalReelIdx + 1) + ' / ' + REELS_SLIDER_DATA.length;
+
+    const body = document.getElementById('igReelModalBody');
+    if (item.shortcode) {
+        body.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/embed/" title="' + (item.title || 'Instagram Reel').replace(/"/g, '&quot;') + '" class="w-full h-full border-0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
+    } else {
+        const imgSrc = item.image || '/assets/gallery/1.jpg';
+        body.innerHTML = '<div class="relative w-full h-full flex flex-col items-center justify-center bg-slate-950">' +
+            '<img src="' + imgSrc + '" alt="" class="w-full h-full object-cover opacity-85">' +
+            '<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40 flex flex-col items-center justify-end p-6 text-center text-white">' +
+            '<span class="px-3 py-1 rounded-full bg-pink-600/90 text-[10px] font-bold uppercase tracking-wider mb-2">@dynamice_academy Highlight</span>' +
+            '<p class="text-xs text-slate-200">Add Instagram Reel links in Admin &rarr; Manage Videos to play live embedded Instagram Reels right here.</p>' +
+            '</div></div>';
+    }
+}
+
+function closeInstagramReelModal() {
+    document.getElementById('igReelModal').classList.add('hidden');
+    document.getElementById('igReelModalBody').innerHTML = '';
+    document.body.style.overflow = '';
+    reelsSliderPausedByModal = false;
+}
+
+function prevModalReel() {
+    currentModalReelIdx = (currentModalReelIdx > 0) ? currentModalReelIdx - 1 : REELS_SLIDER_DATA.length - 1;
+    renderModalReel();
+}
+
+function nextModalReel() {
+    currentModalReelIdx = (currentModalReelIdx < REELS_SLIDER_DATA.length - 1) ? currentModalReelIdx + 1 : 0;
+    renderModalReel();
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const track = document.getElementById('reels-slider-track');
+    const prevBtn = document.getElementById('reels-prev-btn');
+    const nextBtn = document.getElementById('reels-next-btn');
+    const pauseBtn = document.getElementById('reels-pause-btn');
+    const pauseIcon = document.getElementById('reels-pause-icon');
+    const playIcon = document.getElementById('reels-play-icon');
+    const dotsContainer = document.getElementById('reels-dots-container');
+    const section = document.getElementById('instagram-reels-section');
+    const slides = document.querySelectorAll('.reels-slide-item');
+    const totalSlides = slides.length;
+
+    if (!track || totalSlides === 0) return;
+
+    let currentIndex = 0;
+    let itemsPerView = 4;
+    let isHovered = false;
+    let isManuallyPaused = false;
+    let autoTimer = null;
+
+    function calcLayout() {
+        const w = window.innerWidth;
+        itemsPerView = (w >= 1024) ? 4 : (w >= 640 ? 2 : 1);
+        slides.forEach(s => { s.style.width = (100 / itemsPerView) + '%'; });
+        const maxIdx = Math.max(0, totalSlides - itemsPerView);
+        if (currentIndex > maxIdx) currentIndex = maxIdx;
+        renderDots();
+        updatePos();
+    }
+
+    function getMaxIndex() {
+        return Math.max(0, totalSlides - itemsPerView);
+    }
+
+    function renderDots() {
+        if (!dotsContainer) return;
+        dotsContainer.innerHTML = '';
+        const maxIdx = getMaxIndex();
+        for (let i = 0; i <= maxIdx; i++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = (i === currentIndex)
+                ? 'h-2 w-8 rounded-full bg-pink-600 shadow-sm transition-all duration-300 cursor-pointer'
+                : 'h-2 w-2 rounded-full bg-pink-200 hover:bg-pink-400 transition-all duration-300 cursor-pointer';
+            dot.setAttribute('aria-label', 'Go to reel slide ' + (i + 1));
+            dot.addEventListener('click', function () {
+                currentIndex = i;
+                updatePos();
+            });
+            dotsContainer.appendChild(dot);
+        }
+    }
+
+    function updatePos() {
+        const maxIdx = getMaxIndex();
+        if (currentIndex < 0) currentIndex = 0;
+        if (currentIndex > maxIdx) currentIndex = maxIdx;
+        const shift = currentIndex * (100 / itemsPerView);
+        track.style.transform = 'translateX(-' + shift + '%)';
+
+        if (dotsContainer) {
+            const dots = dotsContainer.querySelectorAll('button');
+            dots.forEach((d, idx) => {
+                d.className = (idx === currentIndex)
+                    ? 'h-2 w-8 rounded-full bg-pink-600 shadow-sm transition-all duration-300 cursor-pointer'
+                    : 'h-2 w-2 rounded-full bg-pink-200 hover:bg-pink-400 transition-all duration-300 cursor-pointer';
+            });
+        }
+        if (prevBtn) prevBtn.disabled = (totalSlides <= itemsPerView);
+        if (nextBtn) nextBtn.disabled = (totalSlides <= itemsPerView);
+    }
+
+    function nextSlide() {
+        const maxIdx = getMaxIndex();
+        if (maxIdx <= 0) return;
+        currentIndex = (currentIndex >= maxIdx) ? 0 : currentIndex + 1;
+        updatePos();
+    }
+
+    function prevSlide() {
+        const maxIdx = getMaxIndex();
+        if (maxIdx <= 0) return;
+        currentIndex = (currentIndex <= 0) ? maxIdx : currentIndex - 1;
+        updatePos();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', prevSlide);
+    if (nextBtn) nextBtn.addEventListener('click', nextSlide);
+
+    if (pauseBtn) {
+        pauseBtn.addEventListener('click', function () {
+            isManuallyPaused = !isManuallyPaused;
+            pauseIcon.classList.toggle('hidden', isManuallyPaused);
+            playIcon.classList.toggle('hidden', !isManuallyPaused);
+        });
+    }
+
+    if (section) {
+        section.addEventListener('mouseenter', function () { isHovered = true; });
+        section.addEventListener('mouseleave', function () { isHovered = false; });
+        // Pause auto-slide if user interacts with an embedded Instagram iframe
+        window.addEventListener('blur', function () {
+            if (document.activeElement && section.contains(document.activeElement)) {
+                isManuallyPaused = true;
+                if (pauseIcon && playIcon) {
+                    pauseIcon.classList.add('hidden');
+                    playIcon.classList.remove('hidden');
+                }
+            }
+        });
+    }
+
+    calcLayout();
+    window.addEventListener('resize', calcLayout);
+    autoTimer = setInterval(function () {
+        if (!isHovered && !isManuallyPaused && !reelsSliderPausedByModal) {
+            nextSlide();
+        }
+    }, 4000);
+});
+</script>
 
 <!-- Words From Our Families / Parent Reflections (SS 1 Reference Design) -->
 <?php if (!empty($testimonials)):
