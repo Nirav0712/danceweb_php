@@ -986,24 +986,52 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
         <div class="relative overflow-hidden w-full py-2" id="reels-slider-window">
             <div id="reels-slider-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(0%);">
                 <?php foreach ($reelsForSlider as $idx => $reel):
-                    $hasShortcode = !empty($reel['shortcode']);
+                    $mType = $reel['media_type'] ?? (!empty($reel['shortcode']) ? 'INSTAGRAM' : 'FALLBACK');
+                    $sCode = $reel['shortcode'] ?? '';
+                    $vUrl = $reel['video_url'] ?? '';
+                    $hasMedia = ($mType === 'VIDEO_FILE' && $vUrl !== '') || ($sCode !== '');
                     $rTitle = $reel['title'] ?? 'Instagram Reel';
                     $rCaption = $reel['caption'] ?? '';
                 ?>
                     <div class="reels-slide-item flex-none px-2.5 sm:px-3" style="width: 25%;">
-                        <?php if ($hasShortcode): ?>
+                        <?php if ($hasMedia): ?>
                             <div class="h-full rounded-3xl overflow-hidden bg-white border border-pink-100/90 shadow-xl shadow-pink-500/10 hover:shadow-2xl transition-all duration-300 flex flex-col justify-between">
                                 <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
-                                <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
-                                    <iframe
-                                        src="https://www.instagram.com/reel/<?= htmlspecialchars($reel['shortcode'], ENT_QUOTES, 'UTF-8') ?>/embed/"
-                                        title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
-                                        class="w-full h-full border-0"
-                                        loading="lazy"
-                                        allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
-                                        allowfullscreen
-                                    ></iframe>
-                                </div>
+                                <?php if ($mType === 'VIDEO_FILE'): ?>
+                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
+                                        <video
+                                            src="<?= htmlspecialchars($vUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                            controls
+                                            playsinline
+                                            preload="metadata"
+                                            class="w-full h-full object-cover"
+                                        ></video>
+                                    </div>
+                                <?php elseif ($mType === 'YOUTUBE_SHORT'): ?>
+                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
+                                        <iframe
+                                            src="https://www.youtube.com/embed/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>?rel=0&modestbranding=1"
+                                            title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                            class="w-full h-full border-0"
+                                            loading="lazy"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen
+                                        ></iframe>
+                                    </div>
+                                <?php else: ?>
+                                    <div class="w-full min-h-[480px] max-h-[600px] bg-white relative overflow-y-auto flex items-start justify-center p-2">
+                                        <blockquote
+                                            class="instagram-media"
+                                            data-instgrm-permalink="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/"
+                                            data-instgrm-version="14"
+                                            style="background:#FFF; border:0; border-radius:12px; margin:0 auto; max-width:100%; min-width:100%; width:100%;"
+                                        >
+                                            <a href="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/" target="_blank" rel="noreferrer">
+                                                Loading Instagram Reel...
+                                            </a>
+                                        </blockquote>
+                                    </div>
+                                <?php endif; ?>
                                 <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
                                     <div class="min-w-0">
                                         <h3 class="font-bold text-sm text-slate-900 truncate"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
@@ -1079,7 +1107,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
             <button type="button" onclick="closeInstagramReelModal()" class="p-2 rounded-full bg-white/10 hover:bg-pink-600 text-white transition-colors shrink-0 cursor-pointer">✕</button>
         </div>
 
-        <div id="igReelModalBody" class="aspect-[9/16] w-full max-h-[75vh] bg-black relative flex items-center justify-center overflow-hidden"></div>
+        <div id="igReelModalBody" class="w-full min-h-[420px] max-h-[78vh] bg-black relative flex items-center justify-center overflow-y-auto"></div>
 
         <div class="px-5 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-300">
             <button type="button" onclick="prevModalReel()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold cursor-pointer">← Prev</button>
@@ -1111,15 +1139,26 @@ function renderModalReel() {
     document.getElementById('igReelModalCounter').textContent = (currentModalReelIdx + 1) + ' / ' + REELS_SLIDER_DATA.length;
 
     const body = document.getElementById('igReelModalBody');
-    if (item.shortcode) {
-        body.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/embed/" title="' + (item.title || 'Instagram Reel').replace(/"/g, '&quot;') + '" class="w-full h-full border-0" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
+    const mType = item.media_type || (item.shortcode ? 'INSTAGRAM' : 'FALLBACK');
+
+    if (mType === 'VIDEO_FILE' && item.video_url) {
+        body.innerHTML = '<video src="' + item.video_url.replace(/"/g, '&quot;') + '" controls autoplay playsinline class="w-full max-h-[78vh] object-contain bg-black"></video>';
+    } else if (mType === 'YOUTUBE_SHORT' && item.shortcode) {
+        body.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(item.shortcode) + '?autoplay=1&rel=0&modestbranding=1" title="' + (item.title || 'Reel').replace(/"/g, '&quot;') + '" class="w-full aspect-[9/16] max-h-[78vh] border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+    } else if (item.shortcode) {
+        if (window.instgrm && window.instgrm.Embeds) {
+            body.innerHTML = '<div class="w-full bg-white p-2 flex justify-center"><blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/" data-instgrm-version="14" style="margin:0 auto; width:100%; min-width:100%; max-width:100%;"></blockquote></div>';
+            window.instgrm.Embeds.process();
+        } else {
+            body.innerHTML = '<iframe src="https://www.instagram.com/reel/' + encodeURIComponent(item.shortcode) + '/embed/captioned/" title="' + (item.title || 'Instagram Reel').replace(/"/g, '&quot;') + '" class="w-full min-h-[560px] h-[75vh] border-0 bg-white" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen></iframe>';
+        }
     } else {
         const imgSrc = item.image || '/assets/gallery/1.jpg';
-        body.innerHTML = '<div class="relative w-full h-full flex flex-col items-center justify-center bg-slate-950">' +
+        body.innerHTML = '<div class="relative w-full aspect-[9/16] flex flex-col items-center justify-center bg-slate-950">' +
             '<img src="' + imgSrc + '" alt="" class="w-full h-full object-cover opacity-85">' +
             '<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40 flex flex-col items-center justify-end p-6 text-center text-white">' +
             '<span class="px-3 py-1 rounded-full bg-pink-600/90 text-[10px] font-bold uppercase tracking-wider mb-2">@dynamice_academy Highlight</span>' +
-            '<p class="text-xs text-slate-200">Add Instagram Reel links in Admin &rarr; Manage Videos to play live embedded Instagram Reels right here.</p>' +
+            '<p class="text-xs text-slate-200">Add Instagram Reel URLs or upload MP4 Reels in Admin &rarr; Manage Videos to play live Reels right here.</p>' +
             '</div></div>';
     }
 }
@@ -1260,8 +1299,13 @@ document.addEventListener('DOMContentLoaded', function () {
             nextSlide();
         }
     }, 4000);
+
+    if (window.instgrm && window.instgrm.Embeds) {
+        window.instgrm.Embeds.process();
+    }
 });
 </script>
+<script async src="https://www.instagram.com/embed.js"></script>
 
 <!-- Words From Our Families / Parent Reflections (SS 1 Reference Design) -->
 <?php if (!empty($testimonials)):

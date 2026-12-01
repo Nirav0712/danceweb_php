@@ -122,7 +122,11 @@ try {
     $htmlHome = $resHome->getBody();
     $posReels = strpos($htmlHome, 'id="instagram-reels-section"');
     $posReviews = strpos($htmlHome, 'id="parent-reflections-section"');
-    check("Homepage renders dynamic Instagram Reel embed", strpos($htmlHome, 'https://www.instagram.com/reel/TestReel123/embed/') !== false);
+    check(
+        "Homepage renders dynamic Instagram Reel blockquote & embed.js",
+        strpos($htmlHome, 'data-instgrm-permalink="https://www.instagram.com/reel/TestReel123/"') !== false
+        && strpos($htmlHome, 'https://www.instagram.com/embed.js') !== false
+    );
     check("Homepage Instagram Reels section appears ABOVE Reviews section", $posReels !== false && $posReviews !== false && $posReels < $posReviews);
 } finally {
     Database::query("DELETE FROM videos WHERE id = :id", ['id' => $vidId]);

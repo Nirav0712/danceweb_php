@@ -266,28 +266,44 @@ $scopeMeta = [
         ========================================================================= -->
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
         <div class="border-b border-slate-100 pb-4 mb-5">
-            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Add Instagram Reel for Homepage</h2>
-            <p class="text-xs text-slate-500 mt-0.5">Reels added here appear on the Homepage directly above the Parent Reviews section.</p>
+            <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Add Instagram / Vertical Reel for Homepage</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+                Upload an <strong>MP4/WebM Reel video</strong> (always plays directly in website) OR paste an <strong>Instagram Reel URL</strong> / <strong>YouTube Shorts URL</strong>.
+            </p>
         </div>
 
-        <form method="POST" action="/admin/videos/reels" onsubmit="return validateCreateReelForm(this)" class="space-y-4 text-xs">
+        <form method="POST" action="/admin/videos/reels" enctype="multipart/form-data" onsubmit="return validateCreateReelForm(this)" class="space-y-4 text-xs">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-semibold text-slate-700 uppercase mb-1">
-                        Instagram Reel URL <span class="text-red-500">*</span>
+                        Instagram Reel URL or YouTube Shorts Link
                     </label>
                     <input
                         type="text"
                         name="reel_url"
                         id="createReelUrl"
-                        required
                         oninput="updateLiveReelPreview(this.value)"
-                        placeholder="https://www.instagram.com/reel/C8xYz123abc/"
+                        placeholder="https://www.instagram.com/reel/... or https://youtube.com/shorts/..."
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
                     >
                     <p id="createReelStatus" class="mt-1.5 text-[11px] font-semibold hidden"></p>
                 </div>
+                <div>
+                    <label class="block font-semibold text-slate-700 uppercase mb-1">
+                        Or Upload Reel Video File (MP4 / WebM — Max 50MB)
+                    </label>
+                    <input
+                        type="file"
+                        name="reel_video_file"
+                        id="createReelFile"
+                        accept="video/mp4,video/webm,video/quicktime"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:bg-pink-600 file:text-white file:font-semibold hover:file:bg-pink-700 cursor-pointer"
+                    >
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block font-semibold text-slate-700 uppercase mb-1">
                         Reel Title <span class="text-red-500">*</span>
@@ -300,16 +316,16 @@ $scopeMeta = [
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
                     >
                 </div>
-            </div>
 
-            <div>
-                <label class="block font-semibold text-slate-700 uppercase mb-1">Short Caption (Optional)</label>
-                <input
-                    type="text"
-                    name="caption"
-                    placeholder="Optional caption shown below the reel..."
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
-                >
+                <div>
+                    <label class="block font-semibold text-slate-700 uppercase mb-1">Short Caption (Optional)</label>
+                    <input
+                        type="text"
+                        name="caption"
+                        placeholder="Optional caption shown below the reel..."
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-pink-500"
+                    >
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
@@ -337,21 +353,41 @@ $scopeMeta = [
         </div>
     <?php else: ?>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <?php foreach ($reels as $r): ?>
+            <?php foreach ($reels as $r):
+                $mType = $r['media_type'] ?? 'INSTAGRAM';
+                $rUrl = $r['reel_url'] ?? '';
+                $vUrl = $r['video_url'] ?? '';
+                $sCode = $r['shortcode'] ?? '';
+            ?>
                 <div class="bg-white rounded-2xl border border-slate-200/80 overflow-hidden shadow-xs flex flex-col justify-between">
                     <div>
-                        <div class="aspect-[9/16] bg-slate-100 border-b border-slate-100 overflow-hidden">
-                            <iframe
-                                src="https://www.instagram.com/reel/<?= htmlspecialchars($r['shortcode'], ENT_QUOTES, 'UTF-8') ?>/embed/"
-                                title="<?= htmlspecialchars($r['title'], ENT_QUOTES, 'UTF-8') ?>"
-                                class="w-full h-full border-0"
-                                loading="lazy"
-                                allowfullscreen
-                            ></iframe>
+                        <div class="min-h-[420px] bg-slate-100 border-b border-slate-100 overflow-y-auto flex items-center justify-center">
+                            <?php if ($mType === 'VIDEO_FILE' && !empty($vUrl)): ?>
+                                <video src="<?= htmlspecialchars($vUrl, ENT_QUOTES, 'UTF-8') ?>" controls playsinline preload="metadata" class="w-full aspect-[9/16] object-cover bg-black"></video>
+                            <?php elseif ($mType === 'YOUTUBE_SHORT' && !empty($sCode)): ?>
+                                <iframe
+                                    src="https://www.youtube.com/embed/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>?rel=0"
+                                    title="<?= htmlspecialchars($r['title'], ENT_QUOTES, 'UTF-8') ?>"
+                                    class="w-full aspect-[9/16] border-0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                    allowfullscreen
+                                ></iframe>
+                            <?php else: ?>
+                                <div class="w-full p-2">
+                                    <blockquote
+                                        class="instagram-media"
+                                        data-instgrm-permalink="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/"
+                                        data-instgrm-version="14"
+                                        style="margin:0 auto; width:100%; min-width:100%; max-width:100%;"
+                                    ></blockquote>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <div class="p-4 space-y-1.5">
                             <div class="flex items-center justify-between text-[10px]">
-                                <span class="font-mono text-pink-600 bg-pink-50 px-2 py-0.5 rounded font-bold">/<?= htmlspecialchars($r['shortcode'], ENT_QUOTES, 'UTF-8') ?></span>
+                                <span class="font-mono text-pink-600 bg-pink-50 px-2 py-0.5 rounded font-bold">
+                                    <?= htmlspecialchars($mType === 'VIDEO_FILE' ? 'MP4 VIDEO' : ($mType === 'YOUTUBE_SHORT' ? 'YT SHORT' : '/' . $sCode), ENT_QUOTES, 'UTF-8') ?>
+                                </span>
                                 <span class="px-2 py-0.5 rounded-full font-bold <?= !empty($r['is_active']) ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500' ?>">
                                     <?= !empty($r['is_active']) ? 'Visible' : 'Hidden' ?>
                                 </span>
@@ -363,7 +399,7 @@ $scopeMeta = [
                         </div>
                     </div>
                     <div class="px-4 py-3 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between text-xs">
-                        <a href="<?= htmlspecialchars($r['reel_url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noreferrer" class="text-pink-600 hover:underline font-medium">Open ↗</a>
+                        <a href="<?= htmlspecialchars($vUrl ?: $rUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noreferrer" class="text-pink-600 hover:underline font-medium">Open ↗</a>
                         <div class="flex items-center gap-2">
                             <button
                                 type="button"
@@ -452,11 +488,15 @@ $scopeMeta = [
             <h3 class="font-bold text-slate-900 text-base">Edit Instagram Reel</h3>
             <button type="button" onclick="document.getElementById('editReelModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 cursor-pointer">✕</button>
         </div>
-        <form id="editReelForm" method="POST" action="" class="space-y-4 text-xs">
+        <form id="editReelForm" method="POST" action="" enctype="multipart/form-data" class="space-y-4 text-xs">
             <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token, ENT_QUOTES, 'UTF-8') ?>">
             <div>
-                <label class="block font-semibold text-slate-700 uppercase mb-1">Instagram Reel URL</label>
-                <input type="text" name="reel_url" id="editReelUrl" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                <label class="block font-semibold text-slate-700 uppercase mb-1">Instagram Reel URL / YouTube Shorts / MP4 Path</label>
+                <input type="text" name="reel_url" id="editReelUrl" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div>
+                <label class="block font-semibold text-slate-700 uppercase mb-1">Or Replace with MP4/WebM Video File</label>
+                <input type="file" name="reel_video_file" accept="video/mp4,video/webm,video/quicktime" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-slate-50">
             </div>
             <div>
                 <label class="block font-semibold text-slate-700 uppercase mb-1">Reel Title</label>
@@ -567,18 +607,33 @@ function updateLiveReelPreview(val) {
     if (!el) return;
     if (!val.trim()) { el.classList.add('hidden'); return; }
     var code = extractInstagramShortcodeClient(val);
+    var yt = extractYouTubeIdClient(val);
     if (code) {
         el.className = 'mt-1.5 text-[11px] font-semibold text-emerald-700';
         el.textContent = 'Valid Instagram Reel URL • Shortcode: ' + code;
+    } else if (yt) {
+        el.className = 'mt-1.5 text-[11px] font-semibold text-emerald-700';
+        el.textContent = 'Valid YouTube Shorts URL • Video ID: ' + yt;
+    } else if (/\.(mp4|webm|mov)(\?.*)?$/i.test(val.trim())) {
+        el.className = 'mt-1.5 text-[11px] font-semibold text-emerald-700';
+        el.textContent = 'Valid Direct Video URL';
     } else {
         el.className = 'mt-1.5 text-[11px] font-semibold text-red-600';
-        el.textContent = 'Invalid Instagram URL (e.g. https://www.instagram.com/reel/...)';
+        el.textContent = 'Paste an Instagram Reel URL, YouTube Shorts URL, or upload an MP4 file on the right.';
     }
 }
 
 function validateCreateReelForm(form) {
-    if (!extractInstagramShortcodeClient(form.reel_url.value)) {
-        alert('Please enter a valid Instagram Reel URL.');
+    var fileInput = document.getElementById('createReelFile');
+    var hasFile = fileInput && fileInput.files && fileInput.files.length > 0;
+    var urlVal = (form.reel_url.value || '').trim();
+    if (hasFile) return true;
+    if (!urlVal) {
+        alert('Please paste a Reel URL or select an MP4 video file.');
+        return false;
+    }
+    if (!extractInstagramShortcodeClient(urlVal) && !extractYouTubeIdClient(urlVal) && !/\.(mp4|webm|mov)(\?.*)?$/i.test(urlVal)) {
+        alert('Please enter a valid Instagram Reel URL, YouTube Shorts URL, or upload an MP4 file.');
         return false;
     }
     return true;
@@ -624,6 +679,7 @@ function openEditReelModal(r) {
     document.getElementById('editReelModal').classList.remove('hidden');
 }
 </script>
+<script async src="https://www.instagram.com/embed.js"></script>
 <?php
 $content = ob_get_clean();
 require __DIR__ . '/../../layouts/admin.php';

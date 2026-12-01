@@ -44,8 +44,10 @@ class VideoService
                     id INT NOT NULL AUTO_INCREMENT,
                     title VARCHAR(255) NOT NULL,
                     caption TEXT NULL,
-                    reel_url VARCHAR(500) NOT NULL,
-                    shortcode VARCHAR(100) NOT NULL,
+                    media_type VARCHAR(20) NOT NULL DEFAULT 'INSTAGRAM',
+                    reel_url VARCHAR(500) NULL,
+                    shortcode VARCHAR(100) NULL,
+                    video_url VARCHAR(500) NULL,
                     sort_order INT NOT NULL DEFAULT 0,
                     is_active TINYINT(1) NOT NULL DEFAULT 1,
                     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -54,6 +56,16 @@ class VideoService
                     INDEX instagram_reels_is_active_sort_order_idx (is_active, sort_order)
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
             );
+
+            // Ensure new columns exist on already-created instagram_reels tables
+            $cols = $pdo->query("SHOW COLUMNS FROM instagram_reels")->fetchAll(\PDO::FETCH_COLUMN);
+            if (!in_array('media_type', $cols, true)) {
+                $pdo->exec("ALTER TABLE instagram_reels ADD COLUMN media_type VARCHAR(20) NOT NULL DEFAULT 'INSTAGRAM' AFTER caption");
+            }
+            if (!in_array('video_url', $cols, true)) {
+                $pdo->exec("ALTER TABLE instagram_reels ADD COLUMN video_url VARCHAR(500) NULL AFTER shortcode");
+            }
+            $pdo->exec("ALTER TABLE instagram_reels MODIFY COLUMN reel_url VARCHAR(500) NULL, MODIFY COLUMN shortcode VARCHAR(100) NULL");
         } catch (\Throwable $e) {
             // Silently ignore if DB unavailable during static checks
         }

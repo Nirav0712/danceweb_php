@@ -100,4 +100,65 @@ class UploadService
             'height' => $imageInfo ? (int) $imageInfo[1] : null,
         ];
     }
+
+    /**
+     * Handle short Reel video uploads (MP4, WebM, MOV) up to 50MB.
+     */
+    public static function handleVideoUpload(array $file, string $folder = 'reels'): array
+    {
+        if (!isset($file['error']) || is_array($file['error'])) {
+            return ['success' => false, 'error' => 'Invalid video upload parameters.'];
+        }
+
+        switch ($file['error']) {
+            case UPLOAD_ERR_OK:
+                break;
+            case UPLOAD_ERR_NO_FILE:
+                return ['success' => false, 'error' => 'No video file was uploaded.'];
+            case UPLOAD_ERR_INI_SIZE:
+            case UPLOAD_ERR_FORM_SIZE:
+                return ['success' => false, 'error' => 'Video file exceeded server upload limit.'];
+            default:
+                return ['success' => false, 'error' => 'Unknown video upload error occurred.'];
+        }
+
+        $maxVideoBytes = 52428800; // 50MB
+        if ($file['size'] > $maxVideoBytes) {
+            return ['success' => false, 'error' => 'Video file exceeds maximum size of 50MB.'];
+        }
+
+        $allowedVideoMimes = [
+            'video/mp4' => 'mp4',
+            'video/webm' => 'webm',
+            'video/quicktime' => 'mov',
+        ];
+
+        $finfo = new \finfo(FILEINFO_MIME_TYPE);
+        $mime = $finfo->file($file['tmp_name']);
+        if (!array_key_exists($mime, $allowedVideoMimes)) {
+            return ['success' => false, 'error' => "Invalid video format ({$mime}). Supported: MP4, WebM, MOV."];
+        }
+
+        $ext = $allowedVideoMimes[$mime];
+        $cleanFolder = trim(str_replace(['..', '/', '\\'], '', $folder)) ?: 'reels';
+        $uploadDir = dirname(__DIR__, 2) . '/public/uploads/' . $cleanFolder;
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $uniqueName = bin2hex(random_bytes(16)) . '.' . $ext;
+        $destination = $uploadDir . '/' . $uniqueName;
+        if (!move_uploaded_file($file['tmp_name'], $destination)) {
+            Logger::error("Failed to move uploaded video file to: {$destination}");
+            return ['success' => false, 'error' => 'Failed to save uploaded video to disk.'];
+        }
+
+        return [
+            'success' => true,
+            'url' => '/uploads/' . $cleanFolder . '/' . $uniqueName,
+            'original_filename' => basename($file['name'] ?? 'reel.' . $ext),
+            'format' => $ext,
+            'bytes' => (int) $file['size'],
+        ];
+    }
 }

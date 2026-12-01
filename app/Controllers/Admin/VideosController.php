@@ -5,6 +5,7 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\Database;
 use App\Services\VideoService;
+use App\Services\UploadService;
 
 class VideosController extends BaseAdminController
 {
@@ -158,7 +159,7 @@ class VideosController extends BaseAdminController
         return $this->redirect('/admin/videos', 'YouTube video deleted successfully.');
     }
 
-    // ==================== INSTAGRAM REELS ====================
+    // ==================== INSTAGRAM / VERTICAL REELS ====================
 
     public function storeReel(Request $request): Response
     {
@@ -172,35 +173,68 @@ class VideosController extends BaseAdminController
         $sortOrder = (int)($data['sort_order'] ?? 0);
         $isActive = !empty($data['is_active']) ? 1 : 0;
 
-        $shortcode = VideoService::extractInstagramShortcode($reelUrl);
-        if (!$shortcode) {
-            return $this->redirect('/admin/videos?tab=instagram', null, 'Invalid Instagram Reel URL. Supported: instagram.com/reel/..., /reels/..., or /p/...');
-        }
-
         if ($title === '') {
             return $this->redirect('/admin/videos?tab=instagram', null, 'Reel title is required.');
         }
 
-        if (!preg_match('#^https?://#i', $reelUrl)) {
-            $reelUrl = 'https://' . $reelUrl;
+        $mediaType = 'INSTAGRAM';
+        $shortcode = null;
+        $videoUrl = null;
+
+        // 1. Check direct uploaded MP4/WebM/MOV video file
+        if (!empty($_FILES['reel_video_file']['name'])) {
+            $upload = UploadService::handleVideoUpload($_FILES['reel_video_file'], 'reels');
+            if (!$upload['success']) {
+                return $this->redirect('/admin/videos?tab=instagram', null, $upload['error']);
+            }
+            $mediaType = 'VIDEO_FILE';
+            $videoUrl = $upload['url'];
+            $reelUrl = $upload['url'];
+        } elseif ($reelUrl !== '') {
+            // 2. Check YouTube Shorts / YouTube URL
+            $ytId = VideoService::extractYouTubeVideoId($reelUrl);
+            if ($ytId) {
+                $mediaType = 'YOUTUBE_SHORT';
+                $shortcode = $ytId;
+                $videoUrl = "https://www.youtube.com/shorts/{$ytId}";
+            } elseif (preg_match('/\.(mp4|webm|mov)(\?.*)?$/i', $reelUrl)) {
+                // 3. Direct MP4/WebM URL
+                $mediaType = 'VIDEO_FILE';
+                $videoUrl = $reelUrl;
+            } else {
+                // 4. Instagram Reel / Post URL (clean tracking query parameters)
+                $shortcode = VideoService::extractInstagramShortcode($reelUrl);
+                if (!$shortcode) {
+                    return $this->redirect(
+                        '/admin/videos?tab=instagram',
+                        null,
+                        'Please upload a video file (MP4/WebM) or paste a valid Instagram Reel URL or YouTube Shorts link.'
+                    );
+                }
+                $reelUrl = "https://www.instagram.com/reel/{$shortcode}/";
+            }
+        } else {
+            return $this->redirect('/admin/videos?tab=instagram', null, 'Please paste a Reel URL or upload a Reel video file.');
         }
 
         Database::query(
-            "INSERT INTO instagram_reels (title, caption, reel_url, shortcode, sort_order, is_active, created_at, updated_at)
-             VALUES (:title, :caption, :url, :code, :sort, :active, NOW(), NOW())",
+            "INSERT INTO instagram_reels (title, caption, media_type, reel_url, shortcode, video_url, sort_order, is_active, created_at, updated_at)
+             VALUES (:title, :caption, :mtype, :url, :code, :vurl, :sort, :active, NOW(), NOW())",
             [
                 'title' => $title,
                 'caption' => $caption !== '' ? $caption : null,
+                'mtype' => $mediaType,
                 'url' => $reelUrl,
                 'code' => $shortcode,
+                'vurl' => $videoUrl,
                 'sort' => $sortOrder,
                 'active' => $isActive,
             ]
         );
 
         $newId = Database::lastInsertId();
-        $this->logAudit('CREATE', 'InstagramReel', (string)$newId, ['title' => $title, 'shortcode' => $shortcode]);
-        return $this->redirect('/admin/videos?tab=instagram', "Instagram Reel '{$title}' saved to Homepage.");
+        $this->logAudit('CREATE', 'InstagramReel', (string)$newId, ['title' => $title, 'media_type' => $mediaType, 'shortcode' => $shortcode]);
+        return $this->redirect('/admin/videos?tab=instagram', "Reel '{$title}' saved to Homepage.");
     }
 
     public function updateReel(Request $request, array $params): Response
@@ -211,47 +245,75 @@ class VideosController extends BaseAdminController
         $id = (int)($params['id'] ?? 0);
         $existing = Database::fetchOne("SELECT * FROM instagram_reels WHERE id = :id LIMIT 1", ['id' => $id]);
         if (!$existing) {
-            return $this->redirect('/admin/videos?tab=instagram', null, 'Instagram Reel not found.');
+            return $this->redirect('/admin/videos?tab=instagram', null, 'Reel not found.');
         }
 
         $data = $request->getBody();
-        $reelUrl = trim((string)($data['reel_url'] ?? $existing['reel_url']));
+        $reelUrl = trim((string)($data['reel_url'] ?? ($existing['reel_url'] ?? '')));
         $title = trim((string)($data['title'] ?? $existing['title']));
         $caption = trim((string)($data['caption'] ?? ''));
         $sortOrder = (int)($data['sort_order'] ?? $existing['sort_order']);
         $isActive = isset($data['is_active']) ? 1 : 0;
 
-        $shortcode = VideoService::extractInstagramShortcode($reelUrl);
-        if (!$shortcode) {
-            return $this->redirect('/admin/videos?tab=instagram', null, 'Invalid Instagram Reel URL.');
-        }
-
         if ($title === '') {
             return $this->redirect('/admin/videos?tab=instagram', null, 'Reel title is required.');
         }
 
-        if (!preg_match('#^https?://#i', $reelUrl)) {
-            $reelUrl = 'https://' . $reelUrl;
+        $mediaType = $existing['media_type'] ?? 'INSTAGRAM';
+        $shortcode = $existing['shortcode'] ?? null;
+        $videoUrl = $existing['video_url'] ?? null;
+
+        if (!empty($_FILES['reel_video_file']['name'])) {
+            $upload = UploadService::handleVideoUpload($_FILES['reel_video_file'], 'reels');
+            if (!$upload['success']) {
+                return $this->redirect('/admin/videos?tab=instagram', null, $upload['error']);
+            }
+            $mediaType = 'VIDEO_FILE';
+            $videoUrl = $upload['url'];
+            $reelUrl = $upload['url'];
+            $shortcode = null;
+        } elseif ($reelUrl !== '') {
+            $ytId = VideoService::extractYouTubeVideoId($reelUrl);
+            if ($ytId) {
+                $mediaType = 'YOUTUBE_SHORT';
+                $shortcode = $ytId;
+                $videoUrl = "https://www.youtube.com/shorts/{$ytId}";
+            } elseif (preg_match('/\.(mp4|webm|mov)(\?.*)?$/i', $reelUrl) || str_starts_with($reelUrl, '/uploads/')) {
+                $mediaType = 'VIDEO_FILE';
+                $videoUrl = $reelUrl;
+                $shortcode = null;
+            } else {
+                $code = VideoService::extractInstagramShortcode($reelUrl);
+                if (!$code) {
+                    return $this->redirect('/admin/videos?tab=instagram', null, 'Invalid Reel URL.');
+                }
+                $mediaType = 'INSTAGRAM';
+                $shortcode = $code;
+                $reelUrl = "https://www.instagram.com/reel/{$code}/";
+                $videoUrl = null;
+            }
         }
 
         Database::query(
             "UPDATE instagram_reels
-             SET title = :title, caption = :caption, reel_url = :url, shortcode = :code,
-                 sort_order = :sort, is_active = :active, updated_at = NOW()
+             SET title = :title, caption = :caption, media_type = :mtype, reel_url = :url,
+                 shortcode = :code, video_url = :vurl, sort_order = :sort, is_active = :active, updated_at = NOW()
              WHERE id = :id",
             [
                 'id' => $id,
                 'title' => $title,
                 'caption' => $caption !== '' ? $caption : null,
+                'mtype' => $mediaType,
                 'url' => $reelUrl,
                 'code' => $shortcode,
+                'vurl' => $videoUrl,
                 'sort' => $sortOrder,
                 'active' => $isActive,
             ]
         );
 
-        $this->logAudit('UPDATE', 'InstagramReel', (string)$id, ['title' => $title, 'shortcode' => $shortcode]);
-        return $this->redirect('/admin/videos?tab=instagram', "Instagram Reel '{$title}' updated.");
+        $this->logAudit('UPDATE', 'InstagramReel', (string)$id, ['title' => $title, 'media_type' => $mediaType]);
+        return $this->redirect('/admin/videos?tab=instagram', "Reel '{$title}' updated.");
     }
 
     public function deleteReel(Request $request, array $params): Response
