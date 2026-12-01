@@ -129,6 +129,14 @@ try {
         && strpos($htmlHome, 'itemsPerView = (w >= 1024) ? 5') !== false
     );
     check("Homepage Instagram Reels section appears ABOVE Reviews section", $posReels !== false && $posReviews !== false && $posReels < $posReviews);
+
+    // Check Gallery, Videos & News sub-routes dispatch cleanly with HTTP 200 (no 500 TypeErrors)
+    foreach (['/gallery', '/videos', '/news/national', '/news/national/press-media', '/news/international', '/news/international/electronic-media', '/news/international/press-media'] as $routeUri) {
+        $_SERVER['REQUEST_METHOD'] = 'GET';
+        $_SERVER['REQUEST_URI'] = $routeUri;
+        $routeRes = $router->dispatch(new Request());
+        check("Route {$routeUri} returns HTTP 200", $routeRes->getStatusCode() === 200);
+    }
 } finally {
     Database::query("DELETE FROM videos WHERE id = :id", ['id' => $vidId]);
     Database::query("DELETE FROM instagram_reels WHERE id = :id", ['id' => $reelId]);

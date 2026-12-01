@@ -444,8 +444,9 @@ class PublicController
         ]));
     }
 
-    public function gallery(Request $request, string $forcedTab = ''): Response
+    public function gallery(Request $request, array $params = []): Response
     {
+        $forcedTab = (string)($params['forcedTab'] ?? '');
         $selectedCat = (int) $request->query('category', 0);
         $galleryTab = $forcedTab !== '' ? $forcedTab : ($request->query('tab', 'photos') === 'videos' ? 'videos' : 'photos');
         $categories = Database::fetchAll("SELECT * FROM dance_categories ORDER BY sort_order ASC, id ASC");
@@ -490,7 +491,7 @@ class PublicController
 
     public function videos(Request $request): Response
     {
-        return $this->gallery($request, 'videos');
+        return $this->gallery($request, ['forcedTab' => 'videos']);
     }
 
     public function awards(Request $request): Response
@@ -602,8 +603,9 @@ class PublicController
         ]));
     }
 
-    public function nationalNews(Request $request, string $forcedMediaTab = ''): Response
+    public function nationalNews(Request $request, array $params = []): Response
     {
+        $forcedMediaTab = (string)($params['forcedMediaTab'] ?? '');
         $mediaTab = $forcedMediaTab !== '' ? $forcedMediaTab : ($request->query('media', 'press') === 'electronic' ? 'electronic' : 'press');
         $news = Database::fetchAll("SELECT * FROM news_items WHERE news_scope = 'NATIONAL' ORDER BY sort_order ASC, publish_date DESC");
         $videos = VideoService::getPublicVideos('NATIONAL');
@@ -634,16 +636,17 @@ class PublicController
 
     public function nationalElectronicMedia(Request $request): Response
     {
-        return $this->nationalNews($request, 'electronic');
+        return $this->nationalNews($request, ['forcedMediaTab' => 'electronic']);
     }
 
     public function nationalPressMedia(Request $request): Response
     {
-        return $this->nationalNews($request, 'press');
+        return $this->nationalNews($request, ['forcedMediaTab' => 'press']);
     }
 
-    public function internationalNews(Request $request, string $forcedMediaTab = ''): Response
+    public function internationalNews(Request $request, array $params = []): Response
     {
+        $forcedMediaTab = (string)($params['forcedMediaTab'] ?? '');
         $mediaTab = $forcedMediaTab !== '' ? $forcedMediaTab : ($request->query('media', 'press') === 'electronic' ? 'electronic' : 'press');
         $news = Database::fetchAll("SELECT * FROM news_items WHERE news_scope = 'INTERNATIONAL' ORDER BY sort_order ASC, publish_date DESC");
         $videos = VideoService::getPublicVideos('INTERNATIONAL');
@@ -674,12 +677,12 @@ class PublicController
 
     public function internationalElectronicMedia(Request $request): Response
     {
-        return $this->internationalNews($request, 'electronic');
+        return $this->internationalNews($request, ['forcedMediaTab' => 'electronic']);
     }
 
     public function internationalPressMedia(Request $request): Response
     {
-        return $this->internationalNews($request, 'press');
+        return $this->internationalNews($request, ['forcedMediaTab' => 'press']);
     }
 
     public function blogs(Request $request): Response
