@@ -153,7 +153,16 @@ ob_start();
         <div class="w-full flex items-center justify-center pb-6">
             <div class="flex items-center justify-center flex-wrap gap-2 sm:gap-3 p-2 rounded-full bg-white/95 border-2 border-slate-200/80 shadow-lg max-w-full" role="tablist" aria-label="Curriculum & Discipline Categories" id="discipline-tablist">
                 <?php
-                $activeTabKey = 'dance'; // Default to dance tab as shown in user screenshot
+                $activeTabKey = null;
+                foreach ($disciplines as $dk => $dv) {
+                    if (!empty($dv['isDefault'])) {
+                        $activeTabKey = $dk;
+                        break;
+                    }
+                }
+                if ($activeTabKey === null) {
+                    $activeTabKey = isset($disciplines['dance']) ? 'dance' : array_key_first($disciplines);
+                }
                 foreach ($disciplines as $key => $d):
                     $isSelected = ($key === $activeTabKey);
                 ?>
@@ -211,7 +220,7 @@ ob_start();
                                 href="/contact?service=<?= urlencode($key) ?>"
                                 class="inline-flex items-center gap-2 px-8 py-3.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider text-white bg-gradient-to-r <?= htmlspecialchars($d['activeBg'], ENT_QUOTES, 'UTF-8') ?> shadow-lg hover:shadow-xl transition-all hover:scale-102"
                             >
-                                <span>Enroll for Free Trial Session</span>
+                                <span><?= htmlspecialchars($d['ctaText'] ?? 'Enroll for Free Trial Session', ENT_QUOTES, 'UTF-8') ?></span>
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>

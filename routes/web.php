@@ -13,6 +13,7 @@ use App\Controllers\Admin\MenusController;
 use App\Controllers\Admin\MediaController;
 use App\Controllers\Admin\DanceCategoriesController;
 use App\Controllers\Admin\DanceFormsController;
+use App\Controllers\Admin\DisciplinesController;
 use App\Controllers\Admin\GalleryController;
 use App\Controllers\Admin\AwardsController;
 use App\Controllers\Admin\AssociationsController;
@@ -163,6 +164,15 @@ $router->get('/admin/dance-categories', [DanceCategoriesController::class, 'inde
 $router->post('/admin/dance-categories', [DanceCategoriesController::class, 'store'], [$auth, $adminOrSuper]);
 $router->post('/admin/dance-categories/{id}/update', [DanceCategoriesController::class, 'update'], [$auth, $adminOrSuper]);
 $router->post('/admin/dance-categories/{id}/delete', [DanceCategoriesController::class, 'delete'], [$auth, $adminOrSuper]);
+
+// Module 06b: Homepage All Programs & Curriculum Setup (Service, Dance, Gymnastics, Drama, Modeling, Drawing, Spiritual)
+$router->get('/admin/curriculum', [DisciplinesController::class, 'index'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum', [DisciplinesController::class, 'storeDiscipline'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum/{id}/update', [DisciplinesController::class, 'updateDiscipline'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum/{id}/delete', [DisciplinesController::class, 'deleteDiscipline'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum/{id}/modules', [DisciplinesController::class, 'storeModule'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum/modules/{id}/update', [DisciplinesController::class, 'updateModule'], [$auth, $adminOrSuper]);
+$router->post('/admin/curriculum/modules/{id}/delete', [DisciplinesController::class, 'deleteModule'], [$auth, $adminOrSuper]);
 
 // Module 07: Dance Forms
 $router->get('/admin/dance-forms', [DanceFormsController::class, 'index'], [$auth, $adminOrSuper]);

@@ -25,11 +25,11 @@ $navGroups = [
             'desc' => 'Header slides, video, tagline',
         ],
         [
-            'label' => '2. Dance Curriculum',
-            'url' => '/admin/dance-categories',
-            'publicUrl' => '/#curriculum',
+            'label' => '2. All Programs & Curriculum',
+            'url' => '/admin/curriculum',
+            'publicUrl' => '/#curriculum-disciplines',
             'icon' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"></path></svg>',
-            'desc' => 'Kathak, Folk, Bollywood, Western',
+            'desc' => 'Service, Dance, Gymnastics, Drama, Modeling, Drawing, Spiritual',
         ],
         [
             'label' => '3. Tour Flags Carousel',
@@ -132,6 +132,20 @@ $navGroups = [
             'publicUrl' => null,
             'icon' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>',
             'desc' => 'Manage leads & parents requests',
+        ],
+        [
+            'label' => 'Programs & Categories Setup',
+            'url' => '/admin/curriculum',
+            'publicUrl' => '/#curriculum-disciplines',
+            'icon' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path></svg>',
+            'desc' => 'Add & edit all 7 program tabs + modules',
+        ],
+        [
+            'label' => 'Dance Genres & Categories',
+            'url' => '/admin/dance-categories',
+            'publicUrl' => null,
+            'icon' => '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"></path></svg>',
+            'desc' => 'Gallery filters & dance categories',
         ],
         [
             'label' => 'Website Global Settings',

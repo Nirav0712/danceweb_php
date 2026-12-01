@@ -116,12 +116,12 @@ ob_start();
                         <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-100 text-indigo-800 uppercase tracking-wide">Section 02</span>
                         <span class="text-[11px] font-bold text-emerald-600">● Live on Home</span>
                     </div>
-                    <h3 class="font-bold text-slate-900 text-sm">Services &amp; Dance Disciplines</h3>
-                    <p class="text-xs text-slate-500 mt-1">Kathak Classical, Gujarat Folk Dance, Bollywood, and Western dance forms curriculum tabs.</p>
+                    <h3 class="font-bold text-slate-900 text-sm">All 7 Programs &amp; Dance Disciplines</h3>
+                    <p class="text-xs text-slate-500 mt-1">Manage Service, Dance, Gymnastics, Drama Speaking, Modeling, Drawing &amp; Spiritual tabs.</p>
                 </div>
                 <div class="mt-4 pt-3 border-t border-slate-200/60 flex items-center justify-between">
-                    <a href="/admin/dance-categories" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">Edit Disciplines →</a>
-                    <a href="/#curriculum" target="_blank" class="text-xs font-semibold text-slate-400 hover:text-slate-700">View ↗</a>
+                    <a href="/admin/curriculum" class="text-xs font-bold text-indigo-600 hover:text-indigo-800">Setup All Programs →</a>
+                    <a href="/#curriculum-disciplines" target="_blank" class="text-xs font-semibold text-slate-400 hover:text-slate-700">View ↗</a>
                 </div>
             </div>
 
