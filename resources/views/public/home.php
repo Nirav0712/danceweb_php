@@ -1098,18 +1098,13 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
                                         <span>@dynamice_academy</span>
                                     </span>
-                                    <span class="px-2 py-1 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white text-[10px] font-bold shadow-md">
-                                        REEL
+                                    <span class="px-2 py-1 rounded-lg bg-slate-950/75 text-white text-[10px] font-bold border border-white/20">
+                                        PHOTO
                                     </span>
                                 </div>
-                                <div class="absolute inset-0 flex items-center justify-center">
-                                    <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/60 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-amber-500 transition-all duration-300">
-                                        <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                    </div>
-                                </div>
                                 <div class="absolute bottom-0 inset-x-0 p-5 text-white space-y-1.5">
-                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-300">
-                                        ▶ Click to Play Reel
+                                    <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">
+                                        📷 Stage Highlight • Add Reel in Admin
                                     </div>
                                     <h3 class="font-extrabold text-base leading-snug"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
                                     <p class="text-xs text-gray-300 line-clamp-2"><?= htmlspecialchars($rCaption, ENT_QUOTES, 'UTF-8') ?></p>
@@ -1188,10 +1183,11 @@ function renderModalReel() {
     } else {
         const imgSrc = item.image || '/assets/gallery/1.jpg';
         body.innerHTML = '<div class="relative w-full aspect-[9/16] flex flex-col items-center justify-center bg-slate-950">' +
-            '<img src="' + imgSrc + '" alt="" class="w-full h-full object-cover opacity-85">' +
-            '<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-slate-950/40 flex flex-col items-center justify-end p-6 text-center text-white">' +
-            '<span class="px-3 py-1 rounded-full bg-pink-600/90 text-[10px] font-bold uppercase tracking-wider mb-2">@dynamice_academy Highlight</span>' +
-            '<p class="text-xs text-slate-200">Add Instagram Reel URLs or upload MP4 Reels in Admin &rarr; Manage Videos to play live Reels right here.</p>' +
+            '<img src="' + imgSrc + '" alt="" class="w-full h-full object-cover opacity-80">' +
+            '<div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-slate-950/40 flex flex-col items-center justify-end p-6 text-center text-white gap-2">' +
+            '<span class="px-3 py-1 rounded-full bg-amber-500/90 text-[10px] font-bold uppercase tracking-wider">Sample Highlight Photo</span>' +
+            '<p class="text-xs text-slate-200 leading-relaxed">No Reel videos have been added yet. Go to <strong>Admin &rarr; Manage Videos &rarr; Instagram Reels</strong> to upload an MP4 video or paste a YouTube Short / Instagram Reel link.</p>' +
+            '<a href="/admin/videos?tab=instagram" class="mt-1 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold shadow-lg">Open Admin Manage Videos &rarr;</a>' +
             '</div></div>';
     }
 }
