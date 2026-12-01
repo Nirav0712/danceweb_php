@@ -883,52 +883,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <?php
 $igProfileUrl = $settings['instagram_url'] ?? 'https://www.instagram.com/dynamice_academy/';
 $igReelsFeedUrl = rtrim($igProfileUrl, '/') . '/reels/';
-$activeReels = $instagramReels ?? [];
-$fallbackReelHighlights = [
-    [
-        'id' => 'hl-1',
-        'title' => 'Traditional Garba Choreography',
-        'caption' => 'Young performers synchronized in traditional folk rhythm & attire.',
-        'image' => '/assets/gallery/1.jpg',
-        'shortcode' => null,
-    ],
-    [
-        'id' => 'hl-2',
-        'title' => 'International Stage Rehearsal',
-        'caption' => 'Behind-the-scenes energy before representing India abroad.',
-        'image' => '/assets/gallery/2.jpg',
-        'shortcode' => null,
-    ],
-    [
-        'id' => 'hl-3',
-        'title' => 'Classical Mudra & Footwork',
-        'caption' => 'Grace, poise, and discipline nurtured from age 4 to 14.',
-        'image' => '/assets/gallery/3.jpg',
-        'shortcode' => null,
-    ],
-    [
-        'id' => 'hl-4',
-        'title' => 'Annual Stage Production Finale',
-        'caption' => 'Vibrant moments from Dynamice Children Academy recitals.',
-        'image' => '/assets/gallery/4.jpg',
-        'shortcode' => null,
-    ],
-    [
-        'id' => 'hl-5',
-        'title' => 'World Record Mass Recital',
-        'caption' => 'Over 200 young artists performing synchronized Gujarati folk dance.',
-        'image' => '/assets/gallery/5.jpg',
-        'shortcode' => null,
-    ],
-    [
-        'id' => 'hl-6',
-        'title' => 'Folk Heritage Ensemble',
-        'caption' => 'Preserving authentic Indian culture for the next generation.',
-        'image' => '/assets/gallery/6.jpg',
-        'shortcode' => null,
-    ],
-];
-$reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
+$reelsForSlider = array_values($instagramReels ?? []);
 ?>
 <section id="instagram-reels-section" class="py-16 sm:py-24 bg-gradient-to-b from-[#fff5f9] via-white to-[#fafbfc] relative overflow-hidden w-full select-none">
     <div class="absolute -top-20 left-10 w-96 h-96 bg-pink-500/15 rounded-full blur-[100px] pointer-events-none"></div>
@@ -960,6 +915,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                     <span>@dynamice_academy ↗</span>
                 </a>
 
+                <?php if (!empty($reelsForSlider)): ?>
                 <div class="flex items-center gap-2">
                     <button
                         type="button"
@@ -988,9 +944,23 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                         <svg id="reels-play-icon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </button>
                 </div>
+                <?php endif; ?>
             </div>
         </div>
 
+        <?php if (empty($reelsForSlider)): ?>
+            <div class="bg-white/95 rounded-3xl border border-pink-100 p-12 text-center max-w-2xl mx-auto shadow-sm space-y-3">
+                <p class="text-base font-extrabold text-slate-900">No Reels Added Yet</p>
+                <p class="text-xs sm:text-sm text-slate-600">
+                    Add MP4 Reels, YouTube Shorts, or Instagram Reels manually from the Admin Panel (Manage Videos &rarr; Instagram Reels) and they will appear here automatically.
+                </p>
+                <div class="pt-1">
+                    <a href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-xs font-bold text-white bg-gradient-to-r from-pink-600 to-purple-600 shadow-sm hover:opacity-95">
+                        <span>Visit @dynamice_academy on Instagram ↗</span>
+                    </a>
+                </div>
+            </div>
+        <?php else: ?>
         <!-- Horizontal Slider Window -->
         <div class="relative overflow-hidden w-full py-2" id="reels-slider-window">
             <div id="reels-slider-track" class="flex transition-transform duration-500 ease-out" style="transform: translateX(0%);">
@@ -1120,6 +1090,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
         <div class="mt-8 flex items-center justify-center">
             <div id="reels-dots-container" class="flex items-center gap-1.5"></div>
         </div>
+        <?php endif; ?>
     </div>
 </section>
 
