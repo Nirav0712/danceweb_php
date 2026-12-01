@@ -8,7 +8,7 @@ class ContentService
 {
     public static function getHeaderMenu(): array
     {
-        return CacheService::remember('content_header_menu', 3600, function () {
+        $menu = CacheService::remember('content_header_menu_v2', 3600, function () {
             try {
                 $items = Database::fetchAll(
                     "SELECT * FROM menu_items WHERE position = 'HEADER' AND is_active = 1 ORDER BY sort_order ASC"
@@ -75,6 +75,8 @@ class ContentService
                 ['title' => 'Contact', 'url' => '/contact', 'children' => []],
             ];
         });
+
+        return static::normalizeNewsSubmenus($menu);
     }
 
     /**
@@ -83,18 +85,21 @@ class ContentService
     protected static function normalizeNewsSubmenus(array $tree): array
     {
         foreach ($tree as &$item) {
-            $isNews = strtolower(trim((string)($item['title'] ?? ''))) === 'news';
+            $titleLower = strtolower(trim((string)($item['title'] ?? '')));
+            $isNews = ($titleLower === 'news') || str_contains($titleLower, 'news');
             if ($isNews && !empty($item['children'])) {
                 foreach ($item['children'] as &$child) {
                     if (!empty($child['children'])) {
                         continue;
                     }
-                    if (($child['url'] ?? '') === '/news/national') {
+                    $childUrl = rtrim(strtolower(trim((string)($child['url'] ?? ''))), '/');
+                    $childTitle = strtolower(trim((string)($child['title'] ?? '')));
+                    if ($childUrl === '/news/national' || ($childTitle === 'national' && $childUrl !== '/journey/national')) {
                         $child['children'] = [
                             ['title' => 'Electronic Media', 'url' => '/news/national/electronic-media', 'children' => []],
                             ['title' => 'Press Media', 'url' => '/news/national/press-media', 'children' => []],
                         ];
-                    } elseif (($child['url'] ?? '') === '/news/international') {
+                    } elseif ($childUrl === '/news/international' || ($childTitle === 'international' && $childUrl !== '/journey/international')) {
                         $child['children'] = [
                             ['title' => 'Electronic Media', 'url' => '/news/international/electronic-media', 'children' => []],
                             ['title' => 'Press Media', 'url' => '/news/international/press-media', 'children' => []],
