@@ -123,9 +123,10 @@ try {
     $posReels = strpos($htmlHome, 'id="instagram-reels-section"');
     $posReviews = strpos($htmlHome, 'id="parent-reflections-section"');
     check(
-        "Homepage renders dynamic Instagram Reel blockquote & embed.js",
-        strpos($htmlHome, 'data-instgrm-permalink="https://www.instagram.com/reel/TestReel123/"') !== false
-        && strpos($htmlHome, 'https://www.instagram.com/embed.js') !== false
+        "Homepage renders 5-card Instagram Reel embed slider & embed.js",
+        strpos($htmlHome, 'https://www.instagram.com/reel/TestReel123/embed/') !== false
+        && strpos($htmlHome, 'handleReelCardEnter') !== false
+        && strpos($htmlHome, 'itemsPerView = (w >= 1024) ? 5') !== false
     );
     check("Homepage Instagram Reels section appears ABOVE Reviews section", $posReels !== false && $posReviews !== false && $posReels < $posReviews);
 } finally {

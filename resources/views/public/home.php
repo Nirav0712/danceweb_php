@@ -937,7 +937,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                     Reels &amp; Stage Highlights
                 </h2>
                 <p class="text-sm sm:text-base text-slate-600">
-                    Slide through our short performance reels and click play to watch directly inside the website.
+                    Hover over any reel to pause &amp; preview, or click Play to watch full screen inside the website.
                 </p>
             </div>
 
@@ -993,56 +993,79 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                     $rTitle = $reel['title'] ?? 'Instagram Reel';
                     $rCaption = $reel['caption'] ?? '';
                 ?>
-                    <div class="reels-slide-item flex-none px-2.5 sm:px-3" style="width: 25%;">
+                    <div
+                        class="reels-slide-item flex-none px-2"
+                        style="width: 20%;"
+                        data-reel-type="<?= htmlspecialchars($mType, ENT_QUOTES, 'UTF-8') ?>"
+                        data-reel-shortcode="<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>"
+                        data-reel-title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
+                        onmouseenter="handleReelCardEnter(this)"
+                        onmouseleave="handleReelCardLeave(this)"
+                    >
                         <?php if ($hasMedia): ?>
-                            <div class="h-full rounded-3xl overflow-hidden bg-white border border-pink-100/90 shadow-xl shadow-pink-500/10 hover:shadow-2xl transition-all duration-300 flex flex-col justify-between">
-                                <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
+                            <div class="reel-card-shell h-full rounded-3xl overflow-hidden bg-slate-950 border border-pink-200/70 shadow-xl shadow-pink-500/10 hover:shadow-2xl hover:ring-2 hover:ring-pink-500 transition-all duration-300 flex flex-col justify-between">
+                                <div class="h-1 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
                                 <?php if ($mType === 'VIDEO_FILE'): ?>
-                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
+                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden group">
                                         <video
                                             src="<?= htmlspecialchars($vUrl, ENT_QUOTES, 'UTF-8') ?>"
-                                            controls
+                                            muted
                                             playsinline
+                                            loop
                                             preload="metadata"
-                                            class="w-full h-full object-cover"
+                                            class="reel-card-video w-full h-full object-cover"
                                         ></video>
+                                        <button
+                                            type="button"
+                                            onclick="toggleReelCardMute(event, this)"
+                                            class="absolute top-3 right-3 z-20 px-2 py-1 rounded-full bg-black/65 hover:bg-pink-600 text-white text-[10px] font-bold backdrop-blur-sm border border-white/20 cursor-pointer"
+                                            title="Toggle Sound"
+                                        >🔇 Sound</button>
+                                        <span class="reel-playing-badge hidden absolute top-3 left-3 z-20 px-2 py-0.5 rounded-full bg-pink-600 text-white text-[10px] font-bold tracking-wide shadow">
+                                            ▶ PLAYING
+                                        </span>
                                     </div>
                                 <?php elseif ($mType === 'YOUTUBE_SHORT'): ?>
-                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
-                                        <iframe
-                                            src="https://www.youtube.com/embed/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>?rel=0&modestbranding=1"
-                                            title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
-                                            class="w-full h-full border-0"
+                                    <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden group cursor-pointer" onclick="openInstagramReelModal(<?= $idx ?>)">
+                                        <img
+                                            src="https://img.youtube.com/vi/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/hqdefault.jpg"
+                                            alt="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
                                             loading="lazy"
-                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                            allowfullscreen
-                                        ></iframe>
+                                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        >
+                                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/25 pointer-events-none"></div>
+                                        <div class="reel-yt-hover-slot absolute inset-0 z-10 pointer-events-auto"></div>
+                                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                            <div class="w-12 h-12 rounded-full bg-white/20 backdrop-blur-md border border-white/60 text-white flex items-center justify-center shadow-xl">
+                                                <svg class="w-5 h-5 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                            </div>
+                                        </div>
                                     </div>
                                 <?php else: ?>
-                                    <div class="w-full min-h-[480px] max-h-[600px] bg-white relative overflow-auto flex items-start justify-center p-2">
-                                        <blockquote
-                                            class="instagram-media"
-                                            data-instgrm-permalink="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/"
-                                            data-instgrm-version="14"
-                                            style="background:#FFF; border:0; border-radius:12px; margin:0 auto; max-width:540px; min-width:326px; width:100%;"
-                                        >
-                                            <a href="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/" target="_blank" rel="noreferrer">
-                                                Loading Instagram Reel...
-                                            </a>
-                                        </blockquote>
+                                    <div class="reel-ig-scale-wrapper aspect-[9/16] w-full bg-white relative overflow-hidden">
+                                        <div class="reel-ig-scale-box" style="width: 340px; height: 604px; transform-origin: top left;">
+                                            <iframe
+                                                src="https://www.instagram.com/reel/<?= htmlspecialchars($sCode, ENT_QUOTES, 'UTF-8') ?>/embed/"
+                                                title="<?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                                class="w-full h-full border-0 bg-white"
+                                                loading="lazy"
+                                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                                allowfullscreen
+                                            ></iframe>
+                                        </div>
                                     </div>
                                 <?php endif; ?>
-                                <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
+                                <div class="p-3 bg-white border-t border-slate-100 flex items-center justify-between gap-2">
                                     <div class="min-w-0">
-                                        <h3 class="font-bold text-sm text-slate-900 truncate"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
+                                        <h3 class="font-bold text-xs sm:text-sm text-slate-900 truncate"><?= htmlspecialchars($rTitle, ENT_QUOTES, 'UTF-8') ?></h3>
                                         <?php if ($rCaption !== ''): ?>
-                                            <p class="text-xs text-slate-500 truncate mt-0.5"><?= htmlspecialchars($rCaption, ENT_QUOTES, 'UTF-8') ?></p>
+                                            <p class="text-[11px] text-slate-500 truncate mt-0.5"><?= htmlspecialchars($rCaption, ENT_QUOTES, 'UTF-8') ?></p>
                                         <?php endif; ?>
                                     </div>
                                     <button
                                         type="button"
                                         onclick="openInstagramReelModal(<?= $idx ?>)"
-                                        class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[11px] font-bold shadow-sm hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
+                                        class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[10px] font-bold shadow-sm hover:opacity-95 transition-opacity shrink-0 cursor-pointer"
                                         title="Play in full player inside website"
                                     >
                                         <span>▶ Play</span>
@@ -1053,7 +1076,7 @@ $reelsForSlider = !empty($activeReels) ? $activeReels : $fallbackReelHighlights;
                             <button
                                 type="button"
                                 onclick="openInstagramReelModal(<?= $idx ?>)"
-                                class="w-full group relative aspect-[9/16] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-pink-500/25 hover:-translate-y-2 transition-all duration-300 border-2 border-white bg-slate-900 block text-left cursor-pointer"
+                                class="w-full group relative aspect-[9/16] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-pink-500/25 hover:-translate-y-1 transition-all duration-300 border-2 border-white bg-slate-900 block text-left cursor-pointer"
                             >
                                 <img
                                     src="<?= htmlspecialchars($reel['image'], ENT_QUOTES, 'UTF-8') ?>"
@@ -1181,6 +1204,72 @@ function nextModalReel() {
     renderModalReel();
 }
 
+function handleReelCardEnter(cardEl) {
+    window.__reelCardHovered = true;
+    const mType = cardEl.getAttribute('data-reel-type') || '';
+    if (mType === 'VIDEO_FILE') {
+        const video = cardEl.querySelector('.reel-card-video');
+        const badge = cardEl.querySelector('.reel-playing-badge');
+        if (video) {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(function () {});
+            }
+        }
+        if (badge) badge.classList.remove('hidden');
+    } else if (mType === 'YOUTUBE_SHORT') {
+        const slot = cardEl.querySelector('.reel-yt-hover-slot');
+        const sCode = cardEl.getAttribute('data-reel-shortcode') || '';
+        const title = cardEl.getAttribute('data-reel-title') || 'Dance Reel';
+        if (slot && sCode && !slot.querySelector('iframe')) {
+            slot.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(sCode) +
+                '?autoplay=1&mute=1&playsinline=1&loop=1&playlist=' + encodeURIComponent(sCode) +
+                '&controls=1&rel=0&modestbranding=1" title="' + title.replace(/"/g, '&quot;') +
+                '" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>';
+        }
+    }
+}
+
+function handleReelCardLeave(cardEl) {
+    window.__reelCardHovered = false;
+    const mType = cardEl.getAttribute('data-reel-type') || '';
+    if (mType === 'VIDEO_FILE') {
+        const video = cardEl.querySelector('.reel-card-video');
+        const badge = cardEl.querySelector('.reel-playing-badge');
+        if (video) {
+            video.pause();
+        }
+        if (badge) badge.classList.add('hidden');
+    } else if (mType === 'YOUTUBE_SHORT') {
+        const slot = cardEl.querySelector('.reel-yt-hover-slot');
+        if (slot) slot.innerHTML = '';
+    }
+}
+
+function toggleReelCardMute(ev, btn) {
+    ev.stopPropagation();
+    const wrap = btn.closest('.aspect-\\[9\\/16\\]');
+    const video = wrap ? wrap.querySelector('.reel-card-video') : null;
+    if (!video) return;
+    video.muted = !video.muted;
+    if (!video.muted) {
+        video.play().catch(function () {});
+        btn.textContent = '🔊 Sound On';
+    } else {
+        btn.textContent = '🔇 Sound';
+    }
+}
+
+function scaleReelEmbeds() {
+    document.querySelectorAll('.reel-ig-scale-wrapper').forEach(function (wrapper) {
+        const box = wrapper.querySelector('.reel-ig-scale-box');
+        if (!box) return;
+        const w = wrapper.clientWidth || 250;
+        const scale = Math.min(1.5, Math.max(0.45, w / 340));
+        box.style.transform = 'scale(' + scale.toFixed(4) + ')';
+    });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
     const track = document.getElementById('reels-slider-track');
     const prevBtn = document.getElementById('reels-prev-btn');
@@ -1196,19 +1285,20 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!track || totalSlides === 0) return;
 
     let currentIndex = 0;
-    let itemsPerView = 4;
+    let itemsPerView = 5;
     let isHovered = false;
     let isManuallyPaused = false;
     let autoTimer = null;
 
     function calcLayout() {
         const w = window.innerWidth;
-        itemsPerView = (w >= 1024) ? 3 : (w >= 640 ? 2 : 1);
+        itemsPerView = (w >= 1024) ? 5 : (w >= 768 ? 3 : (w >= 640 ? 2 : 1));
         slides.forEach(s => { s.style.width = (100 / itemsPerView) + '%'; });
         const maxIdx = Math.max(0, totalSlides - itemsPerView);
         if (currentIndex > maxIdx) currentIndex = maxIdx;
         renderDots();
         updatePos();
+        requestAnimationFrame(scaleReelEmbeds);
     }
 
     function getMaxIndex() {
@@ -1296,7 +1386,7 @@ document.addEventListener('DOMContentLoaded', function () {
     calcLayout();
     window.addEventListener('resize', calcLayout);
     autoTimer = setInterval(function () {
-        if (!isHovered && !isManuallyPaused && !reelsSliderPausedByModal) {
+        if (!isHovered && !window.__reelCardHovered && !isManuallyPaused && !reelsSliderPausedByModal) {
             nextSlide();
         }
     }, 4000);
