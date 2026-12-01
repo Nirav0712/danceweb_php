@@ -870,6 +870,141 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 </script>
 
+<!-- Instagram Reels Showcase (Directly Above Parent Reviews) -->
+<?php
+$igProfileUrl = $settings['instagram_url'] ?? 'https://www.instagram.com/dynamice_academy/';
+$igReelsFeedUrl = rtrim($igProfileUrl, '/') . '/reels/';
+$activeReels = $instagramReels ?? [];
+$fallbackReelHighlights = [
+    [
+        'title' => 'Traditional Garba Choreography',
+        'caption' => 'Young performers synchronized in traditional folk rhythm & attire.',
+        'image' => '/assets/gallery/1.jpg',
+    ],
+    [
+        'title' => 'International Stage Rehearsal',
+        'caption' => 'Behind-the-scenes energy before representing India abroad.',
+        'image' => '/assets/gallery/2.jpg',
+    ],
+    [
+        'title' => 'Classical Mudra & Footwork',
+        'caption' => 'Grace, poise, and discipline nurtured from age 4 to 14.',
+        'image' => '/assets/gallery/3.jpg',
+    ],
+    [
+        'title' => 'Annual Stage Production Finale',
+        'caption' => 'Vibrant moments from Dynamice Children Academy recitals.',
+        'image' => '/assets/gallery/4.jpg',
+    ],
+];
+?>
+<section id="instagram-reels-section" class="py-16 sm:py-24 bg-gradient-to-b from-[#fff5f9] via-white to-[#fafbfc] relative overflow-hidden w-full">
+    <div class="absolute -top-20 left-10 w-96 h-96 bg-pink-500/15 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="absolute -bottom-20 right-10 w-96 h-96 bg-purple-500/15 rounded-full blur-[100px] pointer-events-none"></div>
+
+    <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 relative z-10">
+        <!-- Section Header -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="space-y-3 max-w-2xl">
+                <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest bg-pink-50 text-pink-700 border border-pink-200 shadow-2xs">
+                    <svg class="w-3.5 h-3.5 text-pink-600" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg>
+                    <span>@dynamice_academy • Instagram Reels</span>
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Reels &amp; Stage Highlights
+                </h2>
+                <p class="text-sm sm:text-base text-slate-600">
+                    Watch short vertical reels from our studio practice sessions, vibrant Garba recitals, and cultural tours.
+                </p>
+            </div>
+
+            <a
+                href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>"
+                target="_blank"
+                rel="noreferrer"
+                class="inline-flex items-center gap-2 px-6 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 hover:from-pink-700 hover:to-amber-600 shadow-lg shadow-pink-500/25 hover:scale-105 transition-all self-start md:self-auto"
+            >
+                <span>Follow @dynamice_academy ↗</span>
+            </a>
+        </div>
+
+        <?php if (!empty($activeReels)): ?>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <?php foreach (array_slice($activeReels, 0, 8) as $reel): ?>
+                    <div class="group relative rounded-3xl overflow-hidden bg-white border border-white/90 shadow-xl shadow-pink-500/10 hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between">
+                        <div class="h-1.5 w-full bg-gradient-to-r from-amber-400 via-pink-500 to-purple-600"></div>
+                        <div class="aspect-[9/16] w-full bg-slate-950 relative overflow-hidden">
+                            <iframe
+                                src="https://www.instagram.com/reel/<?= htmlspecialchars($reel['shortcode'], ENT_QUOTES, 'UTF-8') ?>/embed/"
+                                title="<?= htmlspecialchars($reel['title'], ENT_QUOTES, 'UTF-8') ?>"
+                                class="w-full h-full border-0"
+                                loading="lazy"
+                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                allowfullscreen
+                            ></iframe>
+                        </div>
+                        <div class="p-4 bg-white border-t border-slate-100 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <h3 class="font-bold text-sm text-slate-900 truncate"><?= htmlspecialchars($reel['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                                <?php if (!empty($reel['caption'])): ?>
+                                    <p class="text-xs text-slate-500 truncate mt-0.5"><?= htmlspecialchars($reel['caption'], ENT_QUOTES, 'UTF-8') ?></p>
+                                <?php endif; ?>
+                            </div>
+                            <a
+                                href="<?= htmlspecialchars($reel['reel_url'], ENT_QUOTES, 'UTF-8') ?>"
+                                target="_blank"
+                                rel="noreferrer"
+                                class="px-3 py-1.5 rounded-full bg-pink-50 text-pink-600 hover:bg-pink-600 hover:text-white text-xs font-bold transition-colors shrink-0"
+                            >
+                                ↗
+                            </a>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        <?php else: ?>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <?php foreach ($fallbackReelHighlights as $hl): ?>
+                    <a
+                        href="<?= htmlspecialchars($igReelsFeedUrl, ENT_QUOTES, 'UTF-8') ?>"
+                        target="_blank"
+                        rel="noreferrer"
+                        class="group relative aspect-[9/16] rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl hover:shadow-pink-500/25 hover:-translate-y-2 transition-all duration-300 border-2 border-white bg-slate-900 block"
+                    >
+                        <img
+                            src="<?= htmlspecialchars($hl['image'], ENT_QUOTES, 'UTF-8') ?>"
+                            alt="<?= htmlspecialchars($hl['title'], ENT_QUOTES, 'UTF-8') ?>"
+                            loading="lazy"
+                            class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108"
+                        >
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-slate-950/35"></div>
+                        <div class="absolute top-4 inset-x-4 flex items-center justify-between">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-950/70 backdrop-blur-md text-white text-[10px] font-bold border border-white/20">
+                                <span>@dynamice_academy</span>
+                            </span>
+                            <span class="px-2 py-1 rounded-lg bg-gradient-to-tr from-amber-500 via-pink-500 to-purple-600 text-white text-[10px] font-bold shadow-md">
+                                REEL
+                            </span>
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/60 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:bg-gradient-to-r group-hover:from-pink-500 group-hover:to-amber-500 transition-all duration-300">
+                                <svg class="w-6 h-6 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="absolute bottom-0 inset-x-0 p-5 text-white space-y-1.5">
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-pink-300">
+                                ✨ Watch Reel on Instagram
+                            </div>
+                            <h3 class="font-extrabold text-base leading-snug"><?= htmlspecialchars($hl['title'], ENT_QUOTES, 'UTF-8') ?></h3>
+                            <p class="text-xs text-gray-300 line-clamp-2"><?= htmlspecialchars($hl['caption'], ENT_QUOTES, 'UTF-8') ?></p>
+                        </div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </div>
+</section>
+
 <!-- Words From Our Families / Parent Reflections (SS 1 Reference Design) -->
 <?php if (!empty($testimonials)):
 $testHeading = $sections['testimonials']['heading'] ?? 'Words From Our Families';

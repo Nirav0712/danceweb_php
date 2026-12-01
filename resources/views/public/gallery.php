@@ -1,8 +1,15 @@
 <?php
 ob_start();
 
-$pageTitle = !empty($section['heading']) ? $section['heading'] : (!empty($page['title']) && !in_array($page['title'], ['Gallery', 'Photo Gallery']) ? $page['title'] : 'Performance Photo Gallery');
-$pageSubtitle = !empty($section['subheading']) ? $section['subheading'] : (!empty($page['subtitle']) ? $page['subtitle'] : 'Capturing the color, grace, rhythm, and stage triumphs of our young artists across 140+ documented moments.');
+$galleryTab = $galleryTab ?? 'photos';
+$isVideosTab = ($galleryTab === 'videos');
+$videos = $videos ?? [];
+$pageTitle = $isVideosTab
+    ? 'Performance Video Gallery'
+    : (!empty($section['heading']) ? $section['heading'] : (!empty($page['title']) && !in_array($page['title'], ['Gallery', 'Photo Gallery']) ? $page['title'] : 'Performance Photo Gallery'));
+$pageSubtitle = $isVideosTab
+    ? 'Watch official stage performances, television broadcasts, and cultural festival video highlights.'
+    : (!empty($section['subheading']) ? $section['subheading'] : (!empty($page['subtitle']) ? $page['subtitle'] : 'Capturing the color, grace, rhythm, and stage triumphs of our young artists across 140+ documented moments.'));
 $badgeLabel = !empty($section['content']) ? $section['content'] : 'VISUAL ARCHIVE';
 
 // If DB items are less than 24, generate fallback items from the 140 local gallery assets
@@ -46,9 +53,37 @@ $displayCount = max(count($displayItems), (int)$totalCount);
             <p class="mt-4 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto font-normal">
                 <?= htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8') ?>
             </p>
+
+            <!-- Photo / Video Gallery Toggle -->
+            <div class="mt-8 inline-flex p-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 gap-1.5">
+                <a
+                    href="/gallery"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all <?= !$isVideosTab ? 'bg-gradient-to-r from-pink-500 to-amber-500 text-white shadow-lg' : 'text-gray-200 hover:bg-white/10' ?>"
+                >
+                    <span>🖼 Photo Gallery</span>
+                </a>
+                <a
+                    href="/gallery?tab=videos"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all <?= $isVideosTab ? 'bg-gradient-to-r from-pink-500 to-amber-500 text-white shadow-lg' : 'text-gray-200 hover:bg-white/10' ?>"
+                >
+                    <span>▶ Video Gallery<?= !empty($videos) ? ' (' . count($videos) . ')' : '' ?></span>
+                </a>
+            </div>
         </div>
     </section>
 
+    <?php if ($isVideosTab): ?>
+        <section class="py-14 sm:py-20 relative z-10">
+            <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12">
+                <?php
+                $videoTheme = 'purple';
+                $emptyVideoTitle = 'No Videos Published Yet';
+                $emptyVideoSubtitle = 'YouTube videos added from the Admin Panel (Manage Videos) will appear here automatically.';
+                require __DIR__ . '/../partials/video_gallery_grid.php';
+                ?>
+            </div>
+        </section>
+    <?php else: ?>
     <!-- =========================================================================
         CATEGORY FILTER PILLS (Screenshot Matching)
         ========================================================================= -->
@@ -211,6 +246,7 @@ document.addEventListener('keydown', function(e) {
     }
 });
 </script>
+<?php endif; ?>
 
 <?php
 $content = ob_get_clean();

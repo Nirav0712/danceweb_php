@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\CSRF;
 use App\Services\ContentService;
 use App\Services\SeoService;
+use App\Services\VideoService;
 
 class PublicController
 {
@@ -173,6 +174,9 @@ class PublicController
 
         // 5. Fetch tour flags
         $tourFlags = Database::fetchAll("SELECT * FROM tour_flags WHERE is_active = 1 ORDER BY sort_order ASC, year DESC");
+
+        // 5b. Fetch active Instagram Reels for Homepage section above Reviews
+        $instagramReels = VideoService::getPublicReels(12);
 
         // 6. Fetch testimonials (3x2 6-card showcase matching SS 1 reference)
         try {
@@ -393,6 +397,7 @@ class PublicController
             'gallery' => $gallery,
             'heroImages' => $heroImages,
             'tourFlags' => $tourFlags,
+            'instagramReels' => $instagramReels,
             'testimonials' => $testimonials,
             'sections' => $sections,
             'page' => $page,
@@ -439,9 +444,10 @@ class PublicController
         ]));
     }
 
-    public function gallery(Request $request): Response
+    public function gallery(Request $request, string $forcedTab = ''): Response
     {
         $selectedCat = (int) $request->query('category', 0);
+        $galleryTab = $forcedTab !== '' ? $forcedTab : ($request->query('tab', 'photos') === 'videos' ? 'videos' : 'photos');
         $categories = Database::fetchAll("SELECT * FROM dance_categories ORDER BY sort_order ASC, id ASC");
 
         if ($selectedCat > 0) {
@@ -450,15 +456,18 @@ class PublicController
             $items = Database::fetchAll("SELECT * FROM gallery_items ORDER BY sort_order ASC, id DESC");
         }
 
+        $videos = VideoService::getPublicVideos();
         $totalDbCount = Database::fetchOne("SELECT COUNT(*) as cnt FROM gallery_items")['cnt'] ?? 0;
         $totalCount = max((int)$totalDbCount, 147);
 
         $page = Database::fetchOne("SELECT * FROM pages WHERE slug = 'gallery' LIMIT 1");
         $section = Database::fetchOne("SELECT * FROM sections WHERE section_key = 'gallery_header' LIMIT 1");
 
-        $seo = SeoService::resolve('/gallery', [
-            'title' => $page['title'] ?? ($section['heading'] ?? 'Performance Photo Gallery — Dynamice Children Academy'),
-            'metaTitle' => $page['meta_title'] ?? 'Performance Photo Gallery | Dynamice Children Academy',
+        $seo = SeoService::resolve($galleryTab === 'videos' ? '/videos' : '/gallery', [
+            'title' => $galleryTab === 'videos'
+                ? 'Performance Video Gallery — Dynamice Children Academy'
+                : ($page['title'] ?? ($section['heading'] ?? 'Performance Photo Gallery — Dynamice Children Academy')),
+            'metaTitle' => $page['meta_title'] ?? 'Performance Photo & Video Gallery | Dynamice Children Academy',
             'metaDescription' => $page['meta_description'] ?? 'Capturing the color, grace, rhythm, and stage triumphs of our young artists across 140+ documented moments.',
         ]);
 
@@ -470,11 +479,18 @@ class PublicController
             'canonicalUrl' => $seo['canonicalUrl'],
             'categories' => $categories,
             'items' => $items,
+            'videos' => $videos,
+            'galleryTab' => $galleryTab,
             'selectedCat' => $selectedCat,
             'totalCount' => $totalCount,
             'page' => $page,
             'section' => $section,
         ]));
+    }
+
+    public function videos(Request $request): Response
+    {
+        return $this->gallery($request, 'videos');
     }
 
     public function awards(Request $request): Response
@@ -586,16 +602,20 @@ class PublicController
         ]));
     }
 
-    public function nationalNews(Request $request): Response
+    public function nationalNews(Request $request, string $forcedMediaTab = ''): Response
     {
+        $mediaTab = $forcedMediaTab !== '' ? $forcedMediaTab : ($request->query('media', 'press') === 'electronic' ? 'electronic' : 'press');
         $news = Database::fetchAll("SELECT * FROM news_items WHERE news_scope = 'NATIONAL' ORDER BY sort_order ASC, publish_date DESC");
+        $videos = VideoService::getPublicVideos('NATIONAL');
         $page = Database::fetchOne("SELECT * FROM pages WHERE slug = 'news-national' LIMIT 1");
         $section = Database::fetchOne("SELECT * FROM sections WHERE section_key = 'news_national_header' LIMIT 1");
 
         $seo = SeoService::resolve('/news/national', [
-            'title' => $page['title'] ?? ($section['heading'] ?? 'National News & Media — Dynamice Children Academy'),
+            'title' => $mediaTab === 'electronic'
+                ? 'National News — Electronic Media | Dynamice Children Academy'
+                : ($page['title'] ?? ($section['heading'] ?? 'National News & Media — Dynamice Children Academy')),
             'metaTitle' => $page['meta_title'] ?? 'National News & Press Coverage | Dynamice Children Academy',
-            'metaDescription' => $page['meta_description'] ?? 'Press clippings and national print media coverage celebrating our performances and world record events.',
+            'metaDescription' => $page['meta_description'] ?? 'Press clippings, TV broadcasts, and national media coverage celebrating our performances and world record events.',
         ]);
 
         return (new Response())->html(View::render('public.news_national', [
@@ -605,21 +625,37 @@ class PublicController
             'metaDescription' => $seo['metaDescription'],
             'canonicalUrl' => $seo['canonicalUrl'],
             'news' => $news,
+            'videos' => $videos,
+            'mediaTab' => $mediaTab,
             'page' => $page,
             'section' => $section,
         ]));
     }
 
-    public function internationalNews(Request $request): Response
+    public function nationalElectronicMedia(Request $request): Response
     {
+        return $this->nationalNews($request, 'electronic');
+    }
+
+    public function nationalPressMedia(Request $request): Response
+    {
+        return $this->nationalNews($request, 'press');
+    }
+
+    public function internationalNews(Request $request, string $forcedMediaTab = ''): Response
+    {
+        $mediaTab = $forcedMediaTab !== '' ? $forcedMediaTab : ($request->query('media', 'press') === 'electronic' ? 'electronic' : 'press');
         $news = Database::fetchAll("SELECT * FROM news_items WHERE news_scope = 'INTERNATIONAL' ORDER BY sort_order ASC, publish_date DESC");
+        $videos = VideoService::getPublicVideos('INTERNATIONAL');
         $page = Database::fetchOne("SELECT * FROM pages WHERE slug = 'news-international' LIMIT 1");
         $section = Database::fetchOne("SELECT * FROM sections WHERE section_key = 'news_international_header' LIMIT 1");
 
         $seo = SeoService::resolve('/news/international', [
-            'title' => $page['title'] ?? ($section['heading'] ?? 'International News & Media — Dynamice Children Academy'),
+            'title' => $mediaTab === 'electronic'
+                ? 'International News — Electronic Media | Dynamice Children Academy'
+                : ($page['title'] ?? ($section['heading'] ?? 'International News & Media — Dynamice Children Academy')),
             'metaTitle' => $page['meta_title'] ?? 'International News & Press Coverage | Dynamice Children Academy',
-            'metaDescription' => $page['meta_description'] ?? 'Press reports and cultural commentary from our foreign festival appearances and international partnerships.',
+            'metaDescription' => $page['meta_description'] ?? 'Global television broadcasts, press reports, and cultural commentary from our foreign festival appearances.',
         ]);
 
         return (new Response())->html(View::render('public.news_intl', [
@@ -629,9 +665,21 @@ class PublicController
             'metaDescription' => $seo['metaDescription'],
             'canonicalUrl' => $seo['canonicalUrl'],
             'news' => $news,
+            'videos' => $videos,
+            'mediaTab' => $mediaTab,
             'page' => $page,
             'section' => $section,
         ]));
+    }
+
+    public function internationalElectronicMedia(Request $request): Response
+    {
+        return $this->internationalNews($request, 'electronic');
+    }
+
+    public function internationalPressMedia(Request $request): Response
+    {
+        return $this->internationalNews($request, 'press');
     }
 
     public function blogs(Request $request): Response

@@ -18,6 +18,7 @@ use App\Controllers\Admin\AwardsController;
 use App\Controllers\Admin\AssociationsController;
 use App\Controllers\Admin\JourneyEventsController;
 use App\Controllers\Admin\NewsItemsController;
+use App\Controllers\Admin\VideosController;
 use App\Controllers\Admin\BlogsController;
 use App\Controllers\Admin\TestimonialsController;
 use App\Controllers\Admin\EnquiriesController;
@@ -38,13 +39,18 @@ use App\Middleware\RoleMiddleware;
 $router->get('/', [PublicController::class, 'home']);
 $router->get('/about', [PublicController::class, 'about']);
 $router->get('/gallery', [PublicController::class, 'gallery']);
+$router->get('/videos', [PublicController::class, 'videos']);
 $router->get('/awards', [PublicController::class, 'awards']);
 $router->get('/award', [PublicController::class, 'awards']); // Legacy synonym
 $router->get('/associations', [PublicController::class, 'associations']);
 $router->get('/journey/national', [PublicController::class, 'nationalJourney']);
 $router->get('/journey/international', [PublicController::class, 'internationalJourney']);
 $router->get('/news/national', [PublicController::class, 'nationalNews']);
+$router->get('/news/national/electronic-media', [PublicController::class, 'nationalElectronicMedia']);
+$router->get('/news/national/press-media', [PublicController::class, 'nationalPressMedia']);
 $router->get('/news/international', [PublicController::class, 'internationalNews']);
+$router->get('/news/international/electronic-media', [PublicController::class, 'internationalElectronicMedia']);
+$router->get('/news/international/press-media', [PublicController::class, 'internationalPressMedia']);
 $router->get('/blogs', [PublicController::class, 'blogs']);
 $router->get('/blog', [PublicController::class, 'blogs']); // Legacy synonym
 $router->get('/blogs/{slug}', [PublicController::class, 'blogDetail']);
@@ -251,6 +257,15 @@ $router->post('/admin/news/international/{id}/update', function($req, $p) {
 $router->post('/admin/news/international/{id}/delete', function($req, $p) {
     return (new NewsItemsController('INTERNATIONAL'))->delete($req, $p);
 }, [$auth, $editorAccess]);
+
+// Module 14b: Manage Videos (YouTube Electronic Media & Instagram Reels)
+$router->get('/admin/videos', [VideosController::class, 'index'], [$auth, $editorAccess]);
+$router->post('/admin/videos', [VideosController::class, 'store'], [$auth, $editorAccess]);
+$router->post('/admin/videos/{id}/update', [VideosController::class, 'update'], [$auth, $editorAccess]);
+$router->post('/admin/videos/{id}/delete', [VideosController::class, 'delete'], [$auth, $editorAccess]);
+$router->post('/admin/videos/reels', [VideosController::class, 'storeReel'], [$auth, $editorAccess]);
+$router->post('/admin/videos/reels/{id}/update', [VideosController::class, 'updateReel'], [$auth, $editorAccess]);
+$router->post('/admin/videos/reels/{id}/delete', [VideosController::class, 'deleteReel'], [$auth, $editorAccess]);
 
 // Module 15: Dance Stories (Blog)
 $router->get('/admin/blogs', [BlogsController::class, 'index'], [$auth, $editorAccess]);

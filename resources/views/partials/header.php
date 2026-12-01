@@ -47,11 +47,34 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                                 <span><?= htmlspecialchars($item['title'], ENT_QUOTES, 'UTF-8') ?></span>
                                 <svg class="w-4 h-4 text-slate-400 group-hover:text-amber-600 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
                             </button>
-                            <div class="absolute left-0 mt-1 w-52 bg-white rounded-xl shadow-lg border border-slate-100 py-2 hidden group-hover:block transition-all animate-in fade-in">
+                            <div class="absolute left-0 mt-1 w-56 bg-white rounded-xl shadow-lg border border-slate-100 py-2 hidden group-hover:block transition-all animate-in fade-in z-50">
                                 <?php foreach ($item['children'] as $child): ?>
-                                    <a href="<?= htmlspecialchars($child['url'], ENT_QUOTES, 'UTF-8') ?>" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors">
-                                        <?= htmlspecialchars($child['title'], ENT_QUOTES, 'UTF-8') ?>
-                                    </a>
+                                    <?php if (!empty($child['children'])): ?>
+                                        <div class="relative group/sub">
+                                            <a href="<?= htmlspecialchars($child['url'], ENT_QUOTES, 'UTF-8') ?>" class="flex items-center justify-between px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors">
+                                                <span><?= htmlspecialchars($child['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                <svg class="w-3.5 h-3.5 text-slate-400 group-hover/sub:text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                            </a>
+                                            <div class="absolute top-0 left-full ml-1 w-52 bg-white rounded-xl shadow-xl border border-slate-100 py-2 hidden group-hover/sub:block z-50">
+                                                <?php foreach ($child['children'] as $sub):
+                                                    $isElectronic = stripos((string)($sub['title'] ?? ''), 'electronic') !== false;
+                                                ?>
+                                                    <a href="<?= htmlspecialchars($sub['url'], ENT_QUOTES, 'UTF-8') ?>" class="flex items-center gap-2 px-4 py-2 text-xs font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors">
+                                                        <?php if ($isElectronic): ?>
+                                                            <span class="text-red-500">▶</span>
+                                                        <?php else: ?>
+                                                            <span class="text-pink-500">📰</span>
+                                                        <?php endif; ?>
+                                                        <span><?= htmlspecialchars($sub['title'], ENT_QUOTES, 'UTF-8') ?></span>
+                                                    </a>
+                                                <?php endforeach; ?>
+                                            </div>
+                                        </div>
+                                    <?php else: ?>
+                                        <a href="<?= htmlspecialchars($child['url'], ENT_QUOTES, 'UTF-8') ?>" class="block px-4 py-2 text-xs font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition-colors">
+                                            <?= htmlspecialchars($child['title'], ENT_QUOTES, 'UTF-8') ?>
+                                        </a>
+                                    <?php endif; ?>
                                 <?php endforeach; ?>
                             </div>
                         </div>
@@ -87,6 +110,15 @@ $currentUri = $_SERVER['REQUEST_URI'] ?? '/';
                             <a href="<?= htmlspecialchars($child['url'], ENT_QUOTES, 'UTF-8') ?>" class="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-amber-50 hover:text-amber-600 rounded-lg">
                                 <?= htmlspecialchars($child['title'], ENT_QUOTES, 'UTF-8') ?>
                             </a>
+                            <?php if (!empty($child['children'])): ?>
+                                <div class="pl-4 ml-3 border-l-2 border-amber-200 space-y-1">
+                                    <?php foreach ($child['children'] as $sub): ?>
+                                        <a href="<?= htmlspecialchars($sub['url'], ENT_QUOTES, 'UTF-8') ?>" class="block px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-amber-50 hover:text-amber-600 rounded-lg">
+                                            <?= htmlspecialchars($sub['title'], ENT_QUOTES, 'UTF-8') ?>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
                         <?php endforeach; ?>
                     </div>
                 </div>

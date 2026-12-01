@@ -7,10 +7,13 @@ $actionUrl = $isNational ? '/admin/news/national' : '/admin/news/international';
     <!-- Page Header & Action -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold text-slate-900"><?= $isNational ? 'National Press Media' : 'International Media Coverage' ?></h1>
+            <h1 class="text-2xl font-bold text-slate-900"><?= $isNational ? 'National News — Press Media (Images)' : 'International News — Press Media (Images)' ?></h1>
             <p class="text-xs text-slate-500 mt-1">Manage newspaper articles, media clippings, and public press coverage</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+            <a href="/admin/videos" class="px-3.5 py-2 border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
+                <span>▶ Manage Electronic Media (Videos)</span>
+            </a>
             <a href="<?= $publicUrl ?>" target="_blank" class="px-3.5 py-2 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-colors">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 <span>View Public Page</span>

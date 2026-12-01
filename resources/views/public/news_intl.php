@@ -1,8 +1,14 @@
 <?php
 ob_start();
 
-$pageTitle = !empty($page['title']) ? $page['title'] : (!empty($section['heading']) ? $section['heading'] : 'International News & Media');
-$pageSubtitle = !empty($page['subtitle']) ? $page['subtitle'] : (!empty($section['subheading']) ? $section['subheading'] : 'Press reports and cultural commentary from our foreign festival appearances and international partnerships.');
+$mediaTab = $mediaTab ?? 'press';
+$isElectronic = ($mediaTab === 'electronic');
+$pageTitle = $isElectronic
+    ? 'International News — Electronic Media'
+    : (!empty($page['title']) ? $page['title'] : (!empty($section['heading']) ? $section['heading'] : 'International News — Press Media'));
+$pageSubtitle = $isElectronic
+    ? 'Watch international television features, global festival broadcasts, and YouTube coverage from our tours abroad.'
+    : (!empty($page['subtitle']) ? $page['subtitle'] : (!empty($section['subheading']) ? $section['subheading'] : 'Press reports and cultural commentary from our foreign festival appearances and international partnerships.'));
 $badgeLabel = !empty($section['content']) ? $section['content'] : 'WORLDWIDE RECOGNITION';
 
 // Fallback news items matching screenshot if database is empty
@@ -59,15 +65,38 @@ $displayNews = !empty($news) ? $news : [
             <p class="mt-4 text-base sm:text-lg text-gray-300 max-w-2xl mx-auto font-normal">
                 <?= htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8') ?>
             </p>
+
+            <!-- Media Switcher Pills -->
+            <div class="mt-8 inline-flex p-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 gap-1.5">
+                <a
+                    href="/news/international/electronic-media"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all <?= $isElectronic ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white shadow-lg' : 'text-gray-200 hover:bg-white/10' ?>"
+                >
+                    <span>📺 Electronic Media (Videos)</span>
+                </a>
+                <a
+                    href="/news/international/press-media"
+                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider transition-all <?= !$isElectronic ? 'bg-gradient-to-r from-cyan-500 to-purple-600 text-white shadow-lg' : 'text-gray-200 hover:bg-white/10' ?>"
+                >
+                    <span>📰 Press Media (Images)</span>
+                </a>
+            </div>
         </div>
     </section>
 
     <!-- =========================================================================
-        MAIN NEWS LIST: 3-Column International Newspaper Clippings Grid
+        MAIN NEWS LIST: Electronic Media (Videos) OR Press Media (Images)
         ========================================================================= -->
     <section class="py-16 sm:py-20 relative z-10">
         <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12">
-            <?php if (!empty($displayNews)): ?>
+            <?php if ($isElectronic): ?>
+                <?php
+                $videoTheme = 'cyan';
+                $emptyVideoTitle = 'No International Electronic Media Videos Yet';
+                $emptyVideoSubtitle = 'YouTube videos added under "International News — Electronic Media" in the Admin Panel (Manage Videos) will appear here automatically.';
+                require __DIR__ . '/../partials/video_gallery_grid.php';
+                ?>
+            <?php elseif (!empty($displayNews)): ?>
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                     <?php foreach ($displayNews as $idx => $item): 
                         $imgUrl = !empty($item['image_url']) ? $item['image_url'] : '/assets/gallery/' . (($idx % 8) + 1) . '.jpg';

@@ -31,7 +31,7 @@ class ContentService
                 }
 
                 if (!empty($tree)) {
-                    return $tree;
+                    return static::normalizeNewsSubmenus($tree);
                 }
             } catch (\Throwable $e) {}
 
@@ -54,13 +54,56 @@ class ContentService
                     'title' => 'News',
                     'url' => '#',
                     'children' => [
-                        ['title' => 'National News', 'url' => '/news/national'],
-                        ['title' => 'International News', 'url' => '/news/international'],
+                        [
+                            'title' => 'National News',
+                            'url' => '/news/national',
+                            'children' => [
+                                ['title' => 'Electronic Media', 'url' => '/news/national/electronic-media', 'children' => []],
+                                ['title' => 'Press Media', 'url' => '/news/national/press-media', 'children' => []],
+                            ],
+                        ],
+                        [
+                            'title' => 'International News',
+                            'url' => '/news/international',
+                            'children' => [
+                                ['title' => 'Electronic Media', 'url' => '/news/international/electronic-media', 'children' => []],
+                                ['title' => 'Press Media', 'url' => '/news/international/press-media', 'children' => []],
+                            ],
+                        ],
                     ],
                 ],
                 ['title' => 'Contact', 'url' => '/contact', 'children' => []],
             ];
         });
+    }
+
+    /**
+     * Ensure National and International News always have Electronic Media & Press Media sub-items.
+     */
+    protected static function normalizeNewsSubmenus(array $tree): array
+    {
+        foreach ($tree as &$item) {
+            $isNews = strtolower(trim((string)($item['title'] ?? ''))) === 'news';
+            if ($isNews && !empty($item['children'])) {
+                foreach ($item['children'] as &$child) {
+                    if (!empty($child['children'])) {
+                        continue;
+                    }
+                    if (($child['url'] ?? '') === '/news/national') {
+                        $child['children'] = [
+                            ['title' => 'Electronic Media', 'url' => '/news/national/electronic-media', 'children' => []],
+                            ['title' => 'Press Media', 'url' => '/news/national/press-media', 'children' => []],
+                        ];
+                    } elseif (($child['url'] ?? '') === '/news/international') {
+                        $child['children'] = [
+                            ['title' => 'Electronic Media', 'url' => '/news/international/electronic-media', 'children' => []],
+                            ['title' => 'Press Media', 'url' => '/news/international/press-media', 'children' => []],
+                        ];
+                    }
+                }
+            }
+        }
+        return $tree;
     }
 
     public static function getFooterMenu(): array
