@@ -1538,7 +1538,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function startAutoPlay() {
         stopAutoPlay();
-        autoPlayTimer = setInterval(nextSlide, 5000);
+        autoPlayTimer = setInterval(nextSlide, 2000);
     }
 
     function stopAutoPlay() {
