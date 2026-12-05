@@ -116,8 +116,8 @@ $ctaBtnUrl = $sections['about_cta']['button_url'] ?? '/contact';
                     <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-slate-200/80 bg-slate-900 group aspect-[4/3] sm:aspect-[16/11]">
                         <img
                             src="<?= htmlspecialchars($foundedImage, ENT_QUOTES, 'UTF-8') ?>"
-                            alt="Dynamice Children Academy Stage Recital"
-                            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            alt="Dynamice Children Academy Recognition — Founded in 2002"
+                            class="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                             onerror="this.src='/assets/about/aboutimg2.png';"
                         >
                         <div class="absolute inset-0 bg-gradient-to-t from-gray-950/60 via-transparent to-transparent pointer-events-none"></div>
