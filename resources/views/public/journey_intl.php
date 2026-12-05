@@ -9,6 +9,7 @@ $events = $events ?? [];
 $intlGallery = $intlGallery ?? InternationalGalleryService::getCombinedPublicData($events);
 $intlEvents = $intlGallery['events'] ?? [];
 $presentCountries = $intlGallery['countries'] ?? [];
+$intlVideos = InternationalGalleryService::getFeaturedMedia();
 
 $heroHeading = $sections['intl_hero']['heading'] ?? ($page['title'] ?? 'International Journey');
 $heroSubheading = $sections['intl_hero']['subheading'] ?? 'UNESCO Accredited Global Cultural Diplomacy';
@@ -218,8 +219,211 @@ $defaultSelectedKey = $intlEvents[0]['key'] ?? '';
       </p>
     </div>
 
+    <!-- ── 4. International Performance & Media Videos (YouTube + Instagram Reel) ── -->
+    <?php if (!empty($intlVideos)): ?>
+      <div id="intl-videos-section" class="mt-20">
+        <div class="relative flex items-center justify-center mb-4">
+          <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-slate-200" aria-hidden="true"></div>
+          <div class="relative z-10 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-sm sm:text-base font-bold text-slate-700">Festival Coverage &amp;</span>
+            <span class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-[#d83b72]">Videos</span>
+          </div>
+        </div>
+        <p class="text-center text-sm text-slate-500 max-w-2xl mx-auto mb-10">
+          Watch media telecasts, stage performances, and highlights from our international festival tours.
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <?php foreach ($intlVideos as $vIdx => $vid): ?>
+            <?php
+              $isIg = ($vid['type'] ?? 'YOUTUBE') === 'INSTAGRAM';
+              $slotId = 'intl-media-slot-' . $vIdx;
+              $vTitle = $vid['title'] ?? 'International Tour Video';
+              $vUrl = $vid['url'] ?? '#';
+            ?>
+            <article class="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgba(15,23,42,0.05)] hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between group">
+              <div>
+                <div id="<?= $esc($slotId) ?>" class="aspect-video bg-slate-950 relative overflow-hidden border-b border-slate-100">
+                  <?php if ($isIg): ?>
+                    <button
+                      type="button"
+                      onclick="playIntlInstagram('<?= $esc($slotId) ?>', '<?= $esc($vid['shortcode'] ?? '') ?>', '<?= $esc(addslashes($vTitle)) ?>')"
+                      aria-label="Play <?= $esc($vTitle) ?>"
+                      class="w-full h-full relative block text-left cursor-pointer group/thumb focus:outline-none"
+                    >
+                      <img
+                        src="<?= $esc($vid['thumbnail'] ?? '/internatimg/Romania%202026/DSC03173.jpg.jpeg') ?>"
+                        alt="<?= $esc($vTitle) ?>"
+                        loading="lazy"
+                        class="w-full h-full object-cover opacity-85 transition-transform duration-500 group-hover/thumb:scale-105"
+                      />
+                      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-fuchsia-950/35 to-transparent flex items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600 text-white flex items-center justify-center shadow-2xl border-2 border-white/80 group-hover/thumb:scale-110 transition-transform">
+                          <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                      </div>
+                      <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-600 to-purple-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+                        Instagram Reel
+                      </span>
+                    </button>
+                  <?php else: ?>
+                    <button
+                      type="button"
+                      onclick="playIntlYoutube('<?= $esc($slotId) ?>', '<?= $esc($vid['video_id'] ?? '') ?>', '<?= $esc(addslashes($vTitle)) ?>')"
+                      aria-label="Play <?= $esc($vTitle) ?>"
+                      class="w-full h-full relative block text-left cursor-pointer group/thumb focus:outline-none"
+                    >
+                      <img
+                        src="<?= $esc($vid['thumbnail'] ?? '') ?>"
+                        alt="<?= $esc($vTitle) ?>"
+                        loading="lazy"
+                        class="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                      />
+                      <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent group-hover/thumb:bg-slate-950/45 transition-colors flex items-center justify-center">
+                        <div class="w-16 h-16 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl border-2 border-white/85 group-hover/thumb:scale-110 transition-transform">
+                          <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                      </div>
+                      <?php if (!empty($vid['is_short'])): ?>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+                          YouTube Shorts
+                        </span>
+                      <?php endif; ?>
+                      <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 border border-white/20">
+                        <span class="text-red-400">▶</span>
+                        <span>Click to Play</span>
+                      </span>
+                    </button>
+                  <?php endif; ?>
+                </div>
+
+                <div class="p-5">
+                  <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <?php if ($isIg): ?>
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 text-[11px] font-bold">
+                        Instagram Reel
+                      </span>
+                      <button
+                        type="button"
+                        onclick="openIntlVideoModal('INSTAGRAM', '<?= $esc($vid['shortcode'] ?? '') ?>', '<?= $esc(addslashes($vTitle)) ?>')"
+                        class="text-[11px] font-bold text-slate-500 hover:text-[#d83b72] cursor-pointer"
+                      >
+                        ⛶ Expand
+                      </button>
+                    <?php else: ?>
+                      <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-[#d83b72] border border-rose-200 text-[11px] font-bold">
+                        YouTube
+                      </span>
+                      <button
+                        type="button"
+                        onclick="openIntlVideoModal('YOUTUBE', '<?= $esc($vid['video_id'] ?? '') ?>', '<?= $esc(addslashes($vTitle)) ?>')"
+                        class="text-[11px] font-bold text-slate-500 hover:text-[#d83b72] cursor-pointer"
+                      >
+                        ⛶ Expand
+                      </button>
+                    <?php endif; ?>
+                  </div>
+
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900 leading-snug line-clamp-3 group-hover:text-[#d83b72] transition-colors">
+                    <?= $esc($vTitle) ?>
+                  </h3>
+                </div>
+              </div>
+
+              <div class="px-5 pb-4 pt-1 flex items-center justify-between border-t border-slate-50 text-xs">
+                <a
+                  href="<?= $esc($vUrl) ?>"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-bold text-slate-500 hover:text-[#d83b72] transition-colors"
+                >
+                  <span><?= $isIg ? 'Watch on Instagram' : 'Watch on YouTube' ?></span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </article>
+          <?php endforeach; ?>
+        </div>
+      </div>
+    <?php endif; ?>
+
   </div>
 </section>
+
+<!-- ── Theater Video Modal (YouTube + Instagram Reel) ── -->
+<div id="intlVideoModal" class="hidden fixed inset-0 z-[105] bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8" onclick="closeIntlVideoModal()" role="dialog" aria-modal="true" aria-label="Video Player">
+  <div onclick="event.stopPropagation()" class="w-full max-w-4xl bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
+    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 text-white">
+      <h3 id="intlVideoModalTitle" class="font-bold text-sm sm:text-base line-clamp-1 pr-4"></h3>
+      <button type="button" onclick="closeIntlVideoModal()" aria-label="Close video player" class="w-9 h-9 rounded-full bg-white/10 hover:bg-[#d83b72] text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer">✕</button>
+    </div>
+    <div id="intlVideoModalBody" class="aspect-video w-full bg-black flex items-center justify-center"></div>
+  </div>
+</div>
+
+<script>
+  function playIntlYoutube(slotId, videoId, title) {
+    var slot = document.getElementById(slotId);
+    if (!slot || !videoId) return;
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0&modestbranding=1';
+    iframe.title = title || 'YouTube Video';
+    iframe.className = 'w-full h-full border-0';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+    iframe.setAttribute('allowfullscreen', '');
+    slot.innerHTML = '';
+    slot.appendChild(iframe);
+  }
+
+  function playIntlInstagram(slotId, shortcode, title) {
+    var slot = document.getElementById(slotId);
+    if (!slot || !shortcode) return;
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(shortcode) + '/embed/captioned/';
+    iframe.title = title || 'Instagram Reel';
+    iframe.className = 'w-full h-full border-0 bg-white';
+    iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    slot.innerHTML = '';
+    slot.appendChild(iframe);
+  }
+
+  function openIntlVideoModal(type, id, title) {
+    var modal = document.getElementById('intlVideoModal');
+    var body = document.getElementById('intlVideoModalBody');
+    var tEl = document.getElementById('intlVideoModalTitle');
+    if (!modal || !body) return;
+    if (tEl) tEl.textContent = title || '';
+    var iframe = document.createElement('iframe');
+    if (type === 'INSTAGRAM') {
+      iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(id) + '/embed/captioned/';
+      iframe.className = 'w-full max-w-md h-[70vh] border-0 bg-white';
+    } else {
+      iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&modestbranding=1';
+      iframe.className = 'w-full h-full border-0';
+    }
+    iframe.title = title || 'Video Player';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    body.innerHTML = '';
+    body.appendChild(iframe);
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeIntlVideoModal() {
+    var modal = document.getElementById('intlVideoModal');
+    var body = document.getElementById('intlVideoModalBody');
+    if (modal) modal.classList.add('hidden');
+    if (body) body.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeIntlVideoModal();
+  });
+</script>
 
 <!-- ── Lightbox Modal ── -->
 <div id="tourLightboxModal" class="hidden fixed inset-0 z-[100] bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true" aria-label="Event Gallery Viewer">

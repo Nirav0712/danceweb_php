@@ -76,6 +76,18 @@ $checks = [
     'Default Event Gallery Header shows ROMANIA 2026' => strpos($html, 'Event Gallery:') !== false && strpos($html, 'ROMANIA 2026') !== false,
     'Event Gallery grid uses 3 columns and Romania 2026 internatimg photos' => strpos($html, 'lg:grid-cols-3') !== false && strpos($html, '/internatimg/Romania%202026/') !== false,
     'Dynamic selection & filter scripts + Lightbox modal present' => strpos($html, 'id="intl-events-table"') !== false && strpos($html, 'id="intl-gallery-grid"') !== false && strpos($html, 'id="tourLightboxModal"') !== false,
+    'International Videos section & all 7 YouTube IDs + IG Reel rendered with YouTube titles' =>
+        strpos($html, 'id="intl-videos-section"') !== false &&
+        strpos($html, 'LHphHtx7HnI') !== false &&
+        strpos($html, 'V9a8jXWz5X8') !== false &&
+        strpos($html, 'zbgKFqxaJMY') !== false &&
+        strpos($html, 'mAQ64WsdfOo') !== false &&
+        strpos($html, 'EUzR9CjgS44') !== false &&
+        strpos($html, 'H3xttWPswPk') !== false &&
+        strpos($html, 'cLxQi2ej0yU') !== false &&
+        strpos($html, 'Dciz8zdiAzh') !== false &&
+        strpos($html, 'ARV NEWS') !== false &&
+        strpos($html, 'id="intlVideoModal"') !== false,
 ];
 
 foreach ($checks as $title => $pass) {
