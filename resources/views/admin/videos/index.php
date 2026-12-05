@@ -61,8 +61,8 @@ $scopeMeta = [
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6">
         <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
             <div>
-                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Add New YouTube Video</h2>
-                <p class="text-xs text-slate-500 mt-0.5">Paste any YouTube URL — Video ID &amp; thumbnail are extracted automatically.</p>
+                <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Add Electronic Media Video</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Paste any YouTube, YouTube Shorts, or Instagram Reel URL — ID &amp; preview are extracted automatically.</p>
             </div>
         </div>
 
@@ -72,7 +72,7 @@ $scopeMeta = [
             <div class="lg:col-span-8 space-y-4">
                 <div>
                     <label class="block font-semibold text-slate-700 uppercase mb-1">
-                        YouTube Video URL <span class="text-red-500">*</span>
+                        Video URL (YouTube or Instagram Reel) <span class="text-red-500">*</span>
                     </label>
                     <input
                         type="text"
@@ -80,7 +80,7 @@ $scopeMeta = [
                         id="createYoutubeUrl"
                         required
                         oninput="updateLiveYoutubePreview(this.value, 'create')"
-                        placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                        placeholder="https://youtu.be/... or https://youtube.com/shorts/... or https://www.instagram.com/reel/..."
                         class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     >
                     <p id="createYoutubeStatus" class="mt-1.5 text-[11px] font-semibold hidden"></p>
@@ -553,15 +553,19 @@ function extractYouTubeIdClient(raw) {
 function updateLiveYoutubePreview(val, mode) {
     var statusEl = document.getElementById(mode + 'YoutubeStatus');
     var vid = extractYouTubeIdClient(val);
+    var igCode = extractInstagramShortcodeClient(val);
     if (statusEl) {
         if (!val.trim()) {
             statusEl.classList.add('hidden');
         } else if (vid) {
             statusEl.className = 'mt-1.5 text-[11px] font-semibold text-emerald-700';
             statusEl.textContent = 'Valid YouTube URL • Video ID: ' + vid;
+        } else if (igCode) {
+            statusEl.className = 'mt-1.5 text-[11px] font-semibold text-fuchsia-700';
+            statusEl.textContent = 'Valid Instagram Reel URL • Shortcode: ' + igCode;
         } else {
             statusEl.className = 'mt-1.5 text-[11px] font-semibold text-red-600';
-            statusEl.textContent = 'Invalid YouTube URL (use youtube.com/watch?v=..., youtu.be/..., or /shorts/...)';
+            statusEl.textContent = 'Invalid URL (use youtube.com/watch?v=..., youtu.be/..., /shorts/..., or instagram.com/reel/...)';
         }
     }
     if (mode === 'create') {
@@ -569,6 +573,10 @@ function updateLiveYoutubePreview(val, mode) {
         var ph = document.getElementById('createThumbPlaceholder');
         if (vid && img && ph) {
             img.src = 'https://img.youtube.com/vi/' + vid + '/hqdefault.jpg';
+            img.classList.remove('hidden');
+            ph.classList.add('hidden');
+        } else if (igCode && img && ph) {
+            img.src = '/internatimg/Romania%202026/DSC03173.jpg.jpeg';
             img.classList.remove('hidden');
             ph.classList.add('hidden');
         } else if (img && ph) {
@@ -581,8 +589,9 @@ function updateLiveYoutubePreview(val, mode) {
 
 function validateCreateYoutubeForm(form) {
     var vid = extractYouTubeIdClient(form.youtube_url.value);
-    if (!vid) {
-        alert('Please enter a valid YouTube video URL before saving.');
+    var igCode = extractInstagramShortcodeClient(form.youtube_url.value);
+    if (!vid && !igCode) {
+        alert('Please enter a valid YouTube or Instagram Reel URL before saving.');
         return false;
     }
     return true;
@@ -644,7 +653,11 @@ function openAdminVideoPreview(videoId, title) {
     var iframe = document.getElementById('adminVideoPreviewIframe');
     var h3 = document.getElementById('adminVideoPreviewTitle');
     if (modal && iframe) {
-        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0';
+        if (String(videoId).indexOf('ig:') === 0) {
+            iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(String(videoId).slice(3)) + '/embed/captioned/';
+        } else {
+            iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0';
+        }
         if (h3) h3.textContent = title || 'Video Preview';
         modal.classList.remove('hidden');
     }

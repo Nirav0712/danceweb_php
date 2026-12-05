@@ -33,21 +33,27 @@ $emptyVideoSubtitle = $emptyVideoSubtitle ?? 'YouTube videos added through the A
 <?php else: ?>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
         <?php foreach ($videos as $vid):
-            $ytId = $vid['youtube_video_id'] ?? '';
-            $thumbUrl = !empty($vid['thumbnail_url']) ? $vid['thumbnail_url'] : "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg";
+            $ytId = (string)($vid['youtube_video_id'] ?? '');
+            $isIg = strncmp($ytId, 'ig:', 3) === 0;
+            $igCode = $isIg ? substr($ytId, 3) : '';
+            $rawUrl = (string)($vid['youtube_url'] ?? '');
+            $isShort = !$isIg && stripos($rawUrl, '/shorts/') !== false;
+            $thumbUrl = !empty($vid['thumbnail_url'])
+                ? $vid['thumbnail_url']
+                : ($isIg ? '/internatimg/Romania%202026/DSC03173.jpg.jpeg' : "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg");
             $vTitle = $vid['title'] ?? 'Video';
             $vDesc = $vid['description'] ?? '';
             $slotId = 'yt-slot-' . (int)$vid['id'];
         ?>
             <article class="bg-white/95 backdrop-blur-md rounded-3xl border border-white/90 overflow-hidden shadow-xl hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group relative">
-                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r <?= $topBarClass ?> z-20"></div>
+                <div class="absolute top-0 inset-x-0 h-2 bg-gradient-to-r <?= $isIg ? 'from-amber-500 via-pink-500 to-purple-600' : $topBarClass ?> z-20"></div>
 
                 <div class="relative z-10 flex-1 flex flex-col">
-                    <!-- Click-to-Play Thumbnail -> Inline YouTube Iframe -->
+                    <!-- Click-to-Play Thumbnail -> Inline Player -->
                     <div id="<?= $slotId ?>" class="aspect-video bg-slate-950 relative overflow-hidden border-b border-white/80">
                         <button
                             type="button"
-                            onclick="playInlineYoutubeVideo('<?= $slotId ?>', '<?= htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') ?>')"
+                            onclick="<?= $isIg ? "playInlineInstagramReel('{$slotId}', '" . htmlspecialchars($igCode, ENT_QUOTES, 'UTF-8') . "', '" . htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') . "')" : "playInlineYoutubeVideo('{$slotId}', '" . htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') . "', '" . htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') . "')" ?>"
                             aria-label="Play <?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>"
                             class="w-full h-full relative block text-left cursor-pointer group/thumb focus:outline-none"
                         >
@@ -58,10 +64,19 @@ $emptyVideoSubtitle = $emptyVideoSubtitle ?? 'YouTube videos added through the A
                                 class="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
                             >
                             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-slate-950/20 to-transparent group-hover/thumb:bg-slate-950/45 transition-colors flex items-center justify-center">
-                                <div class="w-16 h-16 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl group-hover/thumb:scale-110 transition-transform border-2 border-white/80">
+                                <div class="w-16 h-16 rounded-full <?= $isIg ? 'bg-gradient-to-tr from-amber-500 via-pink-600 to-purple-600' : 'bg-red-600/95' ?> text-white flex items-center justify-center shadow-2xl group-hover/thumb:scale-110 transition-transform border-2 border-white/80">
                                     <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </div>
                             </div>
+                            <?php if ($isIg): ?>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-gradient-to-r from-pink-600 to-purple-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+                                    Instagram Reel
+                                </span>
+                            <?php elseif ($isShort): ?>
+                                <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider shadow">
+                                    YouTube Shorts
+                                </span>
+                            <?php endif; ?>
                             <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 backdrop-blur-xs text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 border border-white/20">
                                 <span class="text-red-400">▶</span>
                                 <span>Click to Play</span>
@@ -69,28 +84,44 @@ $emptyVideoSubtitle = $emptyVideoSubtitle ?? 'YouTube videos added through the A
                         </button>
                     </div>
 
-                    <div class="p-6 space-y-3 flex-1 flex flex-col">
-                        <div class="flex items-center justify-between gap-2 text-xs">
-                            <span class="inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-full border <?= $badgeClass ?>">
-                                <span>📺 Electronic Media</span>
-                            </span>
-                            <button
-                                type="button"
-                                onclick="openTheaterVideoModal('<?= htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vDesc), ENT_QUOTES, 'UTF-8') ?>')"
-                                class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
-                            >
-                                ⛶ Expand
-                            </button>
+                    <div class="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="inline-flex items-center gap-1.5 font-bold px-3 py-1 rounded-full border <?= $isIg ? 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200' : $badgeClass ?>">
+                                    <span><?= $isIg ? '🎬 Instagram Reel' : '📺 Electronic Media' ?></span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onclick="openTheaterVideoModal('<?= htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vDesc), ENT_QUOTES, 'UTF-8') ?>')"
+                                    class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                                >
+                                    ⛶ Expand
+                                </button>
+                            </div>
+
+                            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-pink-600 transition-colors leading-snug">
+                                <?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>
+                            </h2>
+
+                            <?php if (!empty($vDesc)): ?>
+                                <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
+                                    <?= htmlspecialchars($vDesc, ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                            <?php endif; ?>
                         </div>
 
-                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 group-hover:text-pink-600 transition-colors leading-snug">
-                            <?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>
-                        </h2>
-
-                        <?php if (!empty($vDesc)): ?>
-                            <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
-                                <?= htmlspecialchars($vDesc, ENT_QUOTES, 'UTF-8') ?>
-                            </p>
+                        <?php if ($rawUrl !== ''): ?>
+                            <div class="pt-3 border-t border-slate-100">
+                                <a
+                                    href="<?= htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1 text-xs font-bold text-slate-500 hover:text-pink-600 transition-colors"
+                                >
+                                    <span><?= $isIg ? 'Watch on Instagram' : 'Watch on YouTube' ?></span>
+                                    <span aria-hidden="true">↗</span>
+                                </a>
+                            </div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -129,13 +160,32 @@ function playInlineYoutubeVideo(slotId, videoId, title) {
     slot.appendChild(iframe);
 }
 
+function playInlineInstagramReel(slotId, shortcode, title) {
+    var slot = document.getElementById(slotId);
+    if (!slot || !shortcode) return;
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(shortcode) + '/embed/captioned/';
+    iframe.title = title || 'Instagram Reel Player';
+    iframe.className = 'w-full h-full border-0 bg-white';
+    iframe.setAttribute('allow', 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    slot.innerHTML = '';
+    slot.appendChild(iframe);
+}
+
 function openTheaterVideoModal(videoId, title, desc) {
     var modal = document.getElementById('theaterVideoModal');
     var iframe = document.getElementById('theaterVideoIframe');
     var tEl = document.getElementById('theaterVideoTitle');
     var dEl = document.getElementById('theaterVideoDesc');
     if (modal && iframe) {
-        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0&modestbranding=1';
+        if (String(videoId).indexOf('ig:') === 0) {
+            iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(String(videoId).slice(3)) + '/embed/captioned/';
+            iframe.className = 'w-full h-full border-0 bg-white';
+        } else {
+            iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(videoId) + '?autoplay=1&rel=0&modestbranding=1';
+            iframe.className = 'w-full h-full border-0';
+        }
         if (tEl) tEl.textContent = title || '';
         if (dEl) dEl.textContent = desc || '';
         modal.classList.remove('hidden');

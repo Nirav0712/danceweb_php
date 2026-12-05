@@ -136,7 +136,26 @@ try {
         $_SERVER['REQUEST_URI'] = $routeUri;
         $routeRes = $router->dispatch(new Request());
         check("Route {$routeUri} returns HTTP 200", $routeRes->getStatusCode() === 200);
+        if ($routeUri === '/news/international/electronic-media') {
+            $intlBody = $routeRes->getBody();
+            check(
+                "International Electronic Media renders all 7 YouTube videos + IG Reel with YouTube titles",
+                strpos($intlBody, 'LHphHtx7HnI') !== false
+                && strpos($intlBody, 'V9a8jXWz5X8') !== false
+                && strpos($intlBody, 'zbgKFqxaJMY') !== false
+                && strpos($intlBody, 'mAQ64WsdfOo') !== false
+                && strpos($intlBody, 'EUzR9CjgS44') !== false
+                && strpos($intlBody, 'H3xttWPswPk') !== false
+                && strpos($intlBody, 'cLxQi2ej0yU') !== false
+                && strpos($intlBody, 'Dciz8zdiAzh') !== false
+                && strpos($intlBody, 'ARV NEWS') !== false
+            );
+        }
     }
+
+    $mediaYt = VideoService::resolveMediaEntry('https://youtube.com/shorts/V9a8jXWz5X8');
+    $mediaIg = VideoService::resolveMediaEntry('https://www.instagram.com/reel/Dciz8zdiAzh/?igsi=MTIz');
+    check("resolveMediaEntry resolves YouTube Shorts & Instagram Reel", ($mediaYt['media_id'] ?? '') === 'V9a8jXWz5X8' && ($mediaIg['media_id'] ?? '') === 'ig:Dciz8zdiAzh');
 } finally {
     Database::query("DELETE FROM videos WHERE id = :id", ['id' => $vidId]);
     Database::query("DELETE FROM instagram_reels WHERE id = :id", ['id' => $reelId]);

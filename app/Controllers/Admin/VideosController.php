@@ -13,6 +13,7 @@ class VideosController extends BaseAdminController
     {
         $this->checkPermission('videos:manage');
         VideoService::ensureTablesExist();
+        VideoService::ensureInternationalMediaSeeded();
 
         $activeTab = $request->query('tab', 'youtube') === 'instagram' ? 'instagram' : 'youtube';
         $scopeFilter = strtoupper(trim((string)$request->query('scope', '')));
@@ -55,9 +56,9 @@ class VideosController extends BaseAdminController
             $scope = 'NATIONAL';
         }
 
-        $videoId = VideoService::extractYouTubeVideoId($youtubeUrl);
-        if (!$videoId) {
-            return $this->redirect('/admin/videos', null, 'Invalid YouTube video URL. Please paste a valid youtube.com or youtu.be link.');
+        $media = VideoService::resolveMediaEntry($youtubeUrl);
+        if (!$media) {
+            return $this->redirect('/admin/videos', null, 'Invalid video URL. Please paste a valid YouTube or Instagram Reel link.');
         }
 
         if ($title === '') {
@@ -67,7 +68,8 @@ class VideosController extends BaseAdminController
         if (!preg_match('#^https?://#i', $youtubeUrl)) {
             $youtubeUrl = 'https://' . $youtubeUrl;
         }
-        $thumbnailUrl = VideoService::getYouTubeThumbnailUrl($videoId);
+        $videoId = $media['media_id'];
+        $thumbnailUrl = $media['thumbnail_url'];
 
         Database::query(
             "INSERT INTO videos (title, description, youtube_url, youtube_video_id, thumbnail_url, scope, sort_order, is_active, created_at, updated_at)
@@ -112,9 +114,9 @@ class VideosController extends BaseAdminController
             $scope = $existing['scope'];
         }
 
-        $videoId = VideoService::extractYouTubeVideoId($youtubeUrl);
-        if (!$videoId) {
-            return $this->redirect('/admin/videos', null, 'Invalid YouTube video URL provided.');
+        $media = VideoService::resolveMediaEntry($youtubeUrl);
+        if (!$media) {
+            return $this->redirect('/admin/videos', null, 'Invalid video URL provided. Use a valid YouTube or Instagram Reel link.');
         }
 
         if ($title === '') {
@@ -124,7 +126,8 @@ class VideosController extends BaseAdminController
         if (!preg_match('#^https?://#i', $youtubeUrl)) {
             $youtubeUrl = 'https://' . $youtubeUrl;
         }
-        $thumbnailUrl = VideoService::getYouTubeThumbnailUrl($videoId);
+        $videoId = $media['media_id'];
+        $thumbnailUrl = $media['thumbnail_url'];
 
         Database::query(
             "UPDATE videos
