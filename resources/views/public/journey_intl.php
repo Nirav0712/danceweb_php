@@ -1,4 +1,6 @@
 <?php
+ob_start();
+
 use App\Services\InternationalGalleryService;
 
 $esc = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
@@ -458,3 +460,7 @@ $defaultSelectedKey = $intlEvents[0]['key'] ?? '';
     }
   })();
 </script>
+
+<?php
+$content = ob_get_clean();
+require __DIR__ . '/../layouts/public.php';

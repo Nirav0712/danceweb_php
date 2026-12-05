@@ -63,6 +63,7 @@ $pos2010 = strpos($html, 'data-event-key="poland-2010"');
 
 $checks = [
     'Public /journey/international dispatches with HTTP 200' => $res->getStatus() === 200,
+    'Public layout wrapper (DOCTYPE, Tailwind & Header) rendered' => strpos($html, '<!DOCTYPE html>') !== false && strpos($html, 'cdn.tailwindcss.com') !== false && strpos($html, '<header') !== false,
     'Hero Title present (International Journey)' => strpos($html, 'International Journey') !== false,
     'Section Heading present (International Events & Performances)' => strpos($html, 'International Events &amp; Performances') !== false || strpos($html, 'International Events & Performances') !== false,
     'Table Headers present (Year, Flags, Country, Festival Name)' => strpos($html, '>Year<') !== false && strpos($html, '>Flags<') !== false && strpos($html, '>Country<') !== false && strpos($html, '>Festival Name<') !== false,
