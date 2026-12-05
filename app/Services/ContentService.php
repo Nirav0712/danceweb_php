@@ -199,4 +199,64 @@ class ContentService
             ];
         });
     }
+
+    /**
+     * Fetch the Admin-managed website startup image popup settings.
+     */
+    public static function getWelcomePopup(): array
+    {
+        $defaults = [
+            'is_active' => false,
+            'image_url' => '',
+            'title' => '',
+            'link_url' => '',
+            'delay_ms' => 2000,
+        ];
+
+        return CacheService::remember('content_welcome_popup', 3600, function () use ($defaults) {
+            try {
+                $row = Database::fetchOne(
+                    "SELECT setting_value FROM website_settings WHERE setting_key = 'website_welcome_popup' LIMIT 1"
+                );
+                if ($row && !empty($row['setting_value'])) {
+                    $decoded = json_decode((string)$row['setting_value'], true);
+                    if (is_array($decoded)) {
+                        return [
+                            'is_active' => !empty($decoded['is_active']),
+                            'image_url' => trim((string)($decoded['image_url'] ?? '')),
+                            'title' => trim((string)($decoded['title'] ?? '')),
+                            'link_url' => trim((string)($decoded['link_url'] ?? '')),
+                            'delay_ms' => max(0, min(15000, (int)($decoded['delay_ms'] ?? 2000))),
+                        ];
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Return defaults if table unavailable
+            }
+            return $defaults;
+        });
+    }
+
+    /**
+     * Persist website startup image popup settings into website_settings and clear cache.
+     */
+    public static function saveWelcomePopup(array $payload): void
+    {
+        $clean = [
+            'is_active' => !empty($payload['is_active']),
+            'image_url' => trim((string)($payload['image_url'] ?? '')),
+            'title' => trim((string)($payload['title'] ?? '')),
+            'link_url' => trim((string)($payload['link_url'] ?? '')),
+            'delay_ms' => max(0, min(15000, (int)($payload['delay_ms'] ?? 2000))),
+        ];
+
+        $json = json_encode($clean, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        Database::query(
+            "INSERT INTO website_settings (setting_key, setting_value, setting_type, description, updated_at)
+             VALUES ('website_welcome_popup', :val, 'TEXT', 'Startup welcome image popup configuration', NOW())
+             ON DUPLICATE KEY UPDATE setting_value = :val_upd, updated_at = NOW()",
+            ['val' => $json, 'val_upd' => $json]
+        );
+        CacheService::flush();
+    }
 }

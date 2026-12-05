@@ -28,6 +28,7 @@ use App\Controllers\Admin\BranchesController;
 use App\Controllers\Admin\SettingsController;
 use App\Controllers\Admin\AuditLogsController;
 use App\Controllers\Admin\TourFlagsController;
+use App\Controllers\Admin\PopupController;
 use App\Middleware\AuthMiddleware;
 use App\Middleware\RoleMiddleware;
 
@@ -317,6 +318,10 @@ $router->post('/admin/settings', [SettingsController::class, 'update'], [$auth, 
 
 // Module 21: Audit Activity Logs
 $router->get('/admin/audit-logs', [AuditLogsController::class, 'index'], [$auth, $adminOrSuper]);
+
+// Supplemental Module: Startup Image Popup
+$router->get('/admin/popup', [PopupController::class, 'index'], [$auth, $adminOrSuper]);
+$router->post('/admin/popup', [PopupController::class, 'update'], [$auth, $adminOrSuper]);
 
 // Supplemental Module: Tour Flags Carousel
 $router->get('/admin/tour-flags', [TourFlagsController::class, 'index'], [$auth, $adminOrSuper]);
