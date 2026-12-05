@@ -66,17 +66,8 @@ $checks = [
     'Hero Title present (Our National Journey)' => strpos($html, 'Our National Journey') !== false,
     'Hero Subtitle present' => strpos($html, 'Showcasing the vibrant folk heritage of Gujarat on premier national stages') !== false,
 
-    // SS 1 & SS 2 Map Card
-    'Map Card container present' => strpos($html, 'Tours Across Major Indian States') !== false,
-    'Map Badge present (National Map & Conclaves)' => strpos($html, 'National Map &amp; Conclaves') !== false || strpos($html, 'National Map & Conclaves') !== false,
-    'Indian Flag badge present' => strpos($html, 'Proudly Indian') !== false && strpos($html, 'Gujarat Representation') !== false,
-    'Flag image asset referenced' => strpos($html, '/assets/international/in.png') !== false,
-    'Interactive SVG India map present' => strpos($html, '<svg') !== false && strpos($html, 'natIndiaMapGrad') !== false,
-    'Ahmedabad HQ pin in SVG' => strpos($html, 'Ahmedabad (HQ)') !== false,
-    'New Delhi pin in SVG' => strpos($html, 'New Delhi') !== false,
-    'Mumbai pin in SVG' => strpos($html, 'Mumbai') !== false,
-    'Base note pill present' => strpos($html, 'Base: Ahmedabad | Over 28+ National Festivals') !== false,
-    'Cross-journey CTA present' => strpos($html, 'View International Journey') !== false && strpos($html, '/journey/international') !== false,
+    // India Map Card Removed per User Request
+    'India SVG Map removed from /journey/national' => strpos($html, 'natIndiaMapGrad') === false && strpos($html, 'Ahmedabad (HQ)') === false,
 
     // SS 2 & SS 3 3-Column Grid of National Journey Cards
     '3-Column Grid present' => strpos($html, 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3') !== false,
