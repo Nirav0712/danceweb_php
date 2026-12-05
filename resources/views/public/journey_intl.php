@@ -139,7 +139,7 @@ $defaultSelectedKey = $intlEvents[0]['key'] ?? '';
                   role="button"
                   aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
                   data-event-key="<?= $esc($ev['key']) ?>"
-                  data-country-key="<?= $esc($ev['country']) ?>"
+                  data-country-key="<?= $esc(strtolower(preg_replace('/[^a-zA-Z0-9]+/', '-', (string)$ev['country']))) ?>"
                   class="intl-row cursor-pointer hover:bg-rose-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d83b72] <?= $isSelected ? 'is-selected' : '' ?>"
                 >
                   <td class="py-4 px-5 sm:px-7 whitespace-nowrap">

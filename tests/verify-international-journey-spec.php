@@ -58,7 +58,7 @@ $publicController = new PublicController();
 $res = $publicController->internationalJourney(new Request());
 $html = $res->getBody();
 
-$pos2025 = strpos($html, 'data-event-key="london-2025"');
+$pos2026 = strpos($html, 'data-event-key="romania-2026"');
 $pos2010 = strpos($html, 'data-event-key="poland-2010"');
 
 $checks = [
@@ -67,13 +67,14 @@ $checks = [
     'Hero Title present (International Journey)' => strpos($html, 'International Journey') !== false,
     'Section Heading present (International Events & Performances)' => strpos($html, 'International Events &amp; Performances') !== false || strpos($html, 'International Events & Performances') !== false,
     'Table Headers present (Year, Flags, Country, Festival Name)' => strpos($html, '>Year<') !== false && strpos($html, '>Flags<') !== false && strpos($html, '>Country<') !== false && strpos($html, '>Festival Name<') !== false,
+    'Present country ROMANIA with Romania flag (ro.png)' => strpos($html, '/assets/international/ro.png') !== false && strpos($html, 'ROMANIA') !== false,
     'Present country LONDON with UK flag (gb.png)' => strpos($html, '/assets/international/gb.png') !== false && strpos($html, 'LONDON') !== false,
     'Present country POLAND with Poland flag (pl.png)' => strpos($html, '/assets/international/pl.png') !== false && strpos($html, 'POLAND') !== false,
     'Present country FRANCE with France flag (fr.png)' => strpos($html, '/assets/international/fr.png') !== false && strpos($html, 'FRANCE') !== false,
     'No unused country pills/maps (ca.png, es.png, cz.png absent)' => strpos($html, '/assets/international/ca.png') === false && strpos($html, '/assets/international/es.png') === false && strpos($html, '/assets/international/cz.png') === false,
-    'Reverse chronological ordering (2025 appears before 2010)' => $pos2025 !== false && $pos2010 !== false && $pos2025 < $pos2010,
-    'Default Event Gallery Header shows LONDON 2025' => strpos($html, 'Event Gallery:') !== false && strpos($html, 'LONDON 2025') !== false,
-    'Event Gallery grid uses 3 columns and internatimg photos' => strpos($html, 'lg:grid-cols-3') !== false && strpos($html, '/internatimg/LONDON%202025/') !== false,
+    'Reverse chronological ordering (2026 appears before 2010)' => $pos2026 !== false && $pos2010 !== false && $pos2026 < $pos2010,
+    'Default Event Gallery Header shows ROMANIA 2026' => strpos($html, 'Event Gallery:') !== false && strpos($html, 'ROMANIA 2026') !== false,
+    'Event Gallery grid uses 3 columns and Romania 2026 internatimg photos' => strpos($html, 'lg:grid-cols-3') !== false && strpos($html, '/internatimg/Romania%202026/') !== false,
     'Dynamic selection & filter scripts + Lightbox modal present' => strpos($html, 'id="intl-events-table"') !== false && strpos($html, 'id="intl-gallery-grid"') !== false && strpos($html, 'id="tourLightboxModal"') !== false,
 ];
 

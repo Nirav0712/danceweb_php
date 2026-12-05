@@ -94,6 +94,8 @@ class InternationalGalleryService
         'poland' => ['code' => 'PL', 'flag' => '/assets/international/pl.png'],
         'france' => ['code' => 'FR', 'flag' => '/assets/international/fr.png'],
         'paris' => ['code' => 'FR', 'flag' => '/assets/international/fr.png'],
+        'romania' => ['code' => 'RO', 'flag' => '/assets/international/ro.png'],
+        'ro' => ['code' => 'RO', 'flag' => '/assets/international/ro.png'],
         'canada' => ['code' => 'CA', 'flag' => '/assets/international/ca.png'],
         'spain' => ['code' => 'ES', 'flag' => '/assets/international/es.png'],
         'czech' => ['code' => 'CZ', 'flag' => '/assets/international/cz.png'],
@@ -214,35 +216,73 @@ class InternationalGalleryService
     }
 
     /**
-     * Merge filesystem internatimg folders with any extra CMS DB events (e.g., created in Admin QA or custom additions).
+     * Merge filesystem internatimg folders with any extra CMS DB events (e.g., created in Admin Panel or custom additions).
      */
     public static function getCombinedPublicData(array $dbEvents = []): array
     {
         $folderEvents = static::getFolderEvents();
-        $representedLabels = [];
-        foreach ($folderEvents as $fe) {
-            $representedLabels[$fe['label']] = true;
-            $representedLabels[strtoupper($fe['country'] . ' ' . $fe['year'])] = true;
-        }
 
-        // Also map any additional DB-only events (e.g. created in Admin Panel for new countries)
+        // Map existing folder events for merging with Admin DB entries
+        $findMatchingFolderIndex = static function (array $db) use ($folderEvents): ?int {
+            $cName = strtoupper(trim((string)($db['country'] ?? '')));
+            $cityName = strtoupper(trim((string)($db['city'] ?? '')));
+            $codeUpper = strtoupper(trim((string)($db['country_code'] ?? '')));
+            $year = (int)($db['year'] ?? 0);
+
+            foreach ($folderEvents as $i => $fe) {
+                if ((int)$fe['year'] !== $year) {
+                    continue;
+                }
+                $feCountry = strtoupper($fe['country']);
+                $feCode = strtoupper($fe['country_code']);
+                if (
+                    ($cName !== '' && ($cName === $feCountry || strpos($cName, $feCountry) !== false || strpos($feCountry, $cName) !== false)) ||
+                    ($cityName !== '' && ($cityName === $feCountry || strpos($cityName, $feCountry) !== false)) ||
+                    ($codeUpper !== '' && $codeUpper === $feCode)
+                ) {
+                    return $i;
+                }
+            }
+            return null;
+        };
+
         foreach ($dbEvents as $idx => $db) {
             $cName = strtoupper(trim((string)($db['country'] ?? '')));
             $cityName = strtoupper(trim((string)($db['city'] ?? '')));
             $year = (int)($db['year'] ?? 2025);
+            $coverUrl = trim((string)($db['cover_image_url'] ?? ''));
 
-            // Check if already represented by an internatimg folder
-            if (isset($representedLabels[$cName . ' ' . $year]) || isset($representedLabels[$cityName . ' ' . $year])) {
+            // Skip synthetic fallback leftovers
+            if (strpos((string)($db['title'] ?? ''), 'Test ') === 0) {
                 continue;
             }
-            // Skip synthetic fallback leftovers unless explicitly custom
-            if (strpos($db['title'] ?? '', 'Test ') === 0) {
+            if (in_array(strtolower($cName), ['turkey', 'thailand'], true) && strpos($coverUrl, '/assets/national/') === 0) {
+                continue;
+            }
+
+            $matchIdx = $findMatchingFolderIndex($db);
+            if ($matchIdx !== null) {
+                // Preserve Admin-edited festival name / title & custom uploaded cover photo alongside folder images
+                $dbFestival = trim((string)($db['festival_name'] ?? ''));
+                $dbTitle = trim((string)($db['title'] ?? ''));
+                $chosenFestival = $dbFestival !== '' ? $dbFestival : $dbTitle;
+                if ($chosenFestival !== '' && stripos($chosenFestival, ' — ') === false) {
+                    $folderEvents[$matchIdx]['festival'] = strtoupper($chosenFestival);
+                } elseif ($dbFestival !== '') {
+                    $folderEvents[$matchIdx]['festival'] = strtoupper($dbFestival);
+                }
+
+                if ($coverUrl !== '' && strpos($coverUrl, '/internatimg/') === false && strpos($coverUrl, '/assets/national/') === false && $coverUrl !== '/assets/gallery/1.jpg') {
+                    array_unshift($folderEvents[$matchIdx]['photos'], $coverUrl);
+                    $folderEvents[$matchIdx]['photos'] = array_values(array_unique($folderEvents[$matchIdx]['photos']));
+                    $folderEvents[$matchIdx]['cover'] = $folderEvents[$matchIdx]['photos'][0];
+                }
                 continue;
             }
 
             $displayCountry = $cityName === 'LONDON' ? 'LONDON' : ($cName ?: $cityName ?: 'INTERNATIONAL');
             $flagInfo = static::resolveCountryFlag($displayCountry . ' ' . $cityName, (string)($db['country_code'] ?? ''));
-            $coverUrl = !empty($db['cover_image_url']) ? $db['cover_image_url'] : '/assets/gallery/1.jpg';
+            $finalCover = $coverUrl !== '' ? $coverUrl : '/assets/gallery/1.jpg';
 
             $folderEvents[] = [
                 'key' => 'db-' . (int)($db['id'] ?? $idx),
@@ -254,8 +294,8 @@ class InternationalGalleryService
                 'city' => ucwords(strtolower($displayCountry)),
                 'festival' => strtoupper(trim((string)($db['festival_name'] ?: ($db['title'] ?? 'INTERNATIONAL SHOWCASE')))),
                 'flag' => $flagInfo['flag'],
-                'photos' => [$coverUrl],
-                'cover' => $coverUrl,
+                'photos' => [$finalCover],
+                'cover' => $finalCover,
             ];
         }
 
@@ -289,27 +329,27 @@ class InternationalGalleryService
     }
 
     /**
-     * One-time idempotent DB sync so Admin /admin/journey/international lists the same 9 folder events cleanly.
+     * Automatically sync internatimg folders with Admin DB without overwriting custom Admin entries.
      */
     public static function ensureSyncedToDatabase(): void
     {
-        static $synced = false;
-        if ($synced) {
+        static $syncedSignature = null;
+        $folderEvents = static::getFolderEvents();
+        if (empty($folderEvents)) {
             return;
         }
-        $synced = true;
+        $signature = md5(implode('|', array_map(static fn($fe) => $fe['label'] . ':' . count($fe['photos']), $folderEvents)));
+        if ($syncedSignature === $signature) {
+            return;
+        }
+        $syncedSignature = $signature;
 
         try {
             $flag = Database::fetchOne(
                 "SELECT setting_value FROM website_settings WHERE setting_key = :k LIMIT 1",
                 ['k' => static::SYNC_SETTING_KEY]
             );
-            if ($flag && $flag['setting_value'] === '1') {
-                return;
-            }
-
-            $folderEvents = static::getFolderEvents();
-            if (empty($folderEvents)) {
+            if ($flag && $flag['setting_value'] === $signature) {
                 return;
             }
 
@@ -321,21 +361,46 @@ class InternationalGalleryService
                         title LIKE 'Test %'
                         OR festival_name LIKE 'DUBAI GLOBAL VILLAGE FEST%'
                         OR cover_image_url IN ('/assets/international/dubai.jpg', '/assets/international/turkey.jpg', '/assets/international/thailand.jpg', '/assets/homepage/2025UK.jpeg')
+                        OR (country IN ('Turkey', 'Thailand') AND cover_image_url LIKE '/assets/national/%')
                    )"
             );
 
             $existing = Database::fetchAll(
-                "SELECT cover_image_url, country, year FROM journey_events WHERE event_type = 'INTERNATIONAL'"
+                "SELECT id, cover_image_url, country, city, country_code, year FROM journey_events WHERE event_type = 'INTERNATIONAL'"
             );
-            $existingKeys = [];
-            foreach ($existing as $row) {
-                $existingKeys[strtoupper(trim((string)($row['country'] ?? ''))) . '-' . (int)($row['year'] ?? 0)] = true;
-            }
+
+            $findExistingRow = static function (array $fe) use ($existing): ?array {
+                $feCountry = strtoupper($fe['country']);
+                $feCode = strtoupper($fe['country_code']);
+                $feYear = (int)$fe['year'];
+                foreach ($existing as $row) {
+                    if ((int)($row['year'] ?? 0) !== $feYear) {
+                        continue;
+                    }
+                    $rc = strtoupper(trim((string)($row['country'] ?? '')));
+                    $rCity = strtoupper(trim((string)($row['city'] ?? '')));
+                    $rCode = strtoupper(trim((string)($row['country_code'] ?? '')));
+                    if (
+                        ($rc !== '' && ($rc === $feCountry || strpos($rc, $feCountry) !== false || strpos($feCountry, $rc) !== false)) ||
+                        ($rCity !== '' && $rCity === $feCountry) ||
+                        ($rCode !== '' && $rCode === $feCode)
+                    ) {
+                        return $row;
+                    }
+                }
+                return null;
+            };
 
             $sort = 1;
             foreach ($folderEvents as $fe) {
-                $k = strtoupper($fe['country']) . '-' . $fe['year'];
-                if (isset($existingKeys[$k])) {
+                $existingRow = $findExistingRow($fe);
+                if ($existingRow !== null) {
+                    if (empty($existingRow['cover_image_url']) && !empty($fe['cover'])) {
+                        Database::query(
+                            "UPDATE journey_events SET cover_image_url = :img, updated_at = NOW() WHERE id = :id",
+                            ['img' => $fe['cover'], 'id' => (int)$existingRow['id']]
+                        );
+                    }
                     $sort++;
                     continue;
                 }
@@ -360,9 +425,9 @@ class InternationalGalleryService
 
             Database::query(
                 "INSERT INTO website_settings (setting_key, setting_value, setting_type, description, updated_at)
-                 VALUES (:k, '1', 'TEXT', 'Auto-synced internatimg folders into International Journey', NOW())
-                 ON DUPLICATE KEY UPDATE setting_value = '1', updated_at = NOW()",
-                ['k' => static::SYNC_SETTING_KEY]
+                 VALUES (:k, :val, 'TEXT', 'Auto-synced internatimg folders signature', NOW())
+                 ON DUPLICATE KEY UPDATE setting_value = :val, updated_at = NOW()",
+                ['k' => static::SYNC_SETTING_KEY, 'val' => $signature]
             );
         } catch (\Throwable $e) {
             \App\Core\Logger::error("InternationalGalleryService sync error: " . $e->getMessage());
