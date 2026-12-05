@@ -178,8 +178,9 @@ class PublicController
         // 5. Fetch tour flags
         $tourFlags = Database::fetchAll("SELECT * FROM tour_flags WHERE is_active = 1 ORDER BY sort_order ASC, year DESC");
 
-        // 5b. Fetch active Instagram Reels for Homepage section above Reviews
+        // 5b. Fetch active Instagram Reels & Testimonial Videos for Homepage sections
         $instagramReels = VideoService::getPublicReels(12);
+        $testimonialVideos = VideoService::getPublicVideos('TESTIMONIAL');
 
         // 6. Fetch testimonials (3x2 6-card showcase matching SS 1 reference)
         try {
@@ -243,6 +244,7 @@ class PublicController
             'heroImages' => $heroImages,
             'tourFlags' => $tourFlags,
             'instagramReels' => $instagramReels,
+            'testimonialVideos' => $testimonialVideos,
             'testimonials' => $testimonials,
             'sections' => $sections,
             'page' => $page,

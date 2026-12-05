@@ -107,7 +107,28 @@ Database::query(
 );
 $reelId = (int)Database::lastInsertId();
 
+Database::query(
+    "INSERT INTO videos (title, description, youtube_url, youtube_video_id, thumbnail_url, scope, sort_order, is_active, created_at, updated_at)
+     VALUES ('Verify Test Testimonial Video', 'Parent feedback on YouTube', 'https://www.youtube.com/watch?v=M7lc1UVf-VE', 'M7lc1UVf-VE', 'https://img.youtube.com/vi/M7lc1UVf-VE/hqdefault.jpg', 'TESTIMONIAL', 1, 1, NOW(), NOW())"
+);
+$tVidId = (int)Database::lastInsertId();
+
 try {
+    // Verify Admin /admin/videos includes Testimonial Video option in dropdown
+    $adminUser = Database::fetchOne("SELECT id, role FROM users WHERE role = 'SUPER_ADMIN' LIMIT 1");
+    Session::set('user_id', (int)($adminUser['id'] ?? 1));
+    Session::set('role', $adminUser['role'] ?? 'SUPER_ADMIN');
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $_SERVER['REQUEST_URI'] = '/admin/videos';
+    $resAdminVid = $router->dispatch(new Request());
+    $htmlAdminVid = $resAdminVid->getBody();
+    check(
+        "Admin /admin/videos includes TESTIMONIAL dropdown option",
+        $resAdminVid->getStatusCode() === 200
+        && strpos($htmlAdminVid, 'value="TESTIMONIAL"') !== false
+        && strpos($htmlAdminVid, 'Testimonial Video') !== false
+    );
+
     // Check National Electronic Media page renders video thumbnail & play button
     $_SERVER['REQUEST_METHOD'] = 'GET';
     $_SERVER['REQUEST_URI'] = '/news/national/electronic-media';
@@ -115,18 +136,29 @@ try {
     $htmlNatElec = $resNatElec->getBody();
     check("National Electronic Media renders dynamic video title & thumbnail", strpos($htmlNatElec, 'Verify Test Video') !== false && strpos($htmlNatElec, 'https://img.youtube.com/vi/dQw4w9WgXcQ/hqdefault.jpg') !== false);
 
-    // Check Homepage renders Instagram Reels section ABOVE Parent Reflections / Reviews
+    // Check Homepage renders Instagram Reels -> Testimonial Videos -> Parent Reflections / Reviews
     $_SERVER['REQUEST_METHOD'] = 'GET';
     $_SERVER['REQUEST_URI'] = '/';
     $resHome = $router->dispatch(new Request());
     $htmlHome = $resHome->getBody();
     $posReels = strpos($htmlHome, 'id="instagram-reels-section"');
+    $posTestVideos = strpos($htmlHome, 'id="testimonial-videos-section"');
     $posReviews = strpos($htmlHome, 'id="parent-reflections-section"');
     check(
         "Homepage renders 5-card Instagram Reel embed slider & embed.js",
         strpos($htmlHome, 'https://www.instagram.com/reel/TestReel123/embed/') !== false
         && strpos($htmlHome, 'handleReelCardEnter') !== false
         && strpos($htmlHome, 'itemsPerView = (w >= 1024) ? 5') !== false
+    );
+    check(
+        "Homepage renders Testimonial Videos section below Instagram Reels and above Reviews",
+        $posTestVideos !== false
+        && $posReels !== false
+        && $posReviews !== false
+        && $posReels < $posTestVideos
+        && $posTestVideos < $posReviews
+        && strpos($htmlHome, 'Verify Test Testimonial Video') !== false
+        && strpos($htmlHome, 'M7lc1UVf-VE') !== false
     );
     check("Homepage Instagram Reels section appears ABOVE Reviews section", $posReels !== false && $posReviews !== false && $posReels < $posReviews);
 
@@ -158,6 +190,7 @@ try {
     check("resolveMediaEntry resolves YouTube Shorts & Instagram Reel", ($mediaYt['media_id'] ?? '') === 'V9a8jXWz5X8' && ($mediaIg['media_id'] ?? '') === 'ig:Dciz8zdiAzh');
 } finally {
     Database::query("DELETE FROM videos WHERE id = :id", ['id' => $vidId]);
+    Database::query("DELETE FROM videos WHERE id = :id", ['id' => $tVidId]);
     Database::query("DELETE FROM instagram_reels WHERE id = :id", ['id' => $reelId]);
 }
 

@@ -6,7 +6,7 @@ use App\Core\Database;
 
 class VideoService
 {
-    public const SCOPES = ['NATIONAL', 'INTERNATIONAL', 'GALLERY', 'ALL'];
+    public const SCOPES = ['NATIONAL', 'INTERNATIONAL', 'GALLERY', 'TESTIMONIAL', 'ALL'];
 
     /**
      * Ensure videos and instagram_reels tables exist (safe for fresh/remote deployments).
@@ -29,7 +29,7 @@ class VideoService
                     youtube_url VARCHAR(500) NOT NULL,
                     youtube_video_id VARCHAR(50) NOT NULL,
                     thumbnail_url VARCHAR(500) NOT NULL,
-                    scope ENUM('NATIONAL', 'INTERNATIONAL', 'GALLERY', 'ALL') NOT NULL DEFAULT 'NATIONAL',
+                    scope ENUM('NATIONAL', 'INTERNATIONAL', 'GALLERY', 'TESTIMONIAL', 'ALL') NOT NULL DEFAULT 'NATIONAL',
                     sort_order INT NOT NULL DEFAULT 0,
                     is_active TINYINT(1) NOT NULL DEFAULT 1,
                     created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
@@ -66,6 +66,12 @@ class VideoService
                 $pdo->exec("ALTER TABLE instagram_reels ADD COLUMN video_url VARCHAR(500) NULL AFTER shortcode");
             }
             $pdo->exec("ALTER TABLE instagram_reels MODIFY COLUMN reel_url VARCHAR(500) NULL, MODIFY COLUMN shortcode VARCHAR(100) NULL");
+
+            // Ensure videos.scope ENUM includes TESTIMONIAL on existing databases
+            $scopeCol = $pdo->query("SHOW COLUMNS FROM videos LIKE 'scope'")->fetch(\PDO::FETCH_ASSOC);
+            if ($scopeCol && stripos((string)($scopeCol['Type'] ?? ''), 'TESTIMONIAL') === false) {
+                $pdo->exec("ALTER TABLE videos MODIFY COLUMN scope ENUM('NATIONAL', 'INTERNATIONAL', 'GALLERY', 'TESTIMONIAL', 'ALL') NOT NULL DEFAULT 'NATIONAL'");
+            }
         } catch (\Throwable $e) {
             // Silently ignore if DB unavailable during static checks
         }
@@ -326,8 +332,13 @@ class VideoService
         static::ensureInternationalMediaSeeded();
 
         try {
-            if ($scope && in_array(strtoupper($scope), ['NATIONAL', 'INTERNATIONAL', 'GALLERY'], true)) {
-                $upper = strtoupper($scope);
+            $upper = strtoupper((string)$scope);
+            if ($upper === 'TESTIMONIAL') {
+                return Database::fetchAll(
+                    "SELECT * FROM videos WHERE is_active = 1 AND scope = 'TESTIMONIAL' ORDER BY sort_order ASC, id DESC"
+                );
+            }
+            if ($scope && in_array($upper, ['NATIONAL', 'INTERNATIONAL', 'GALLERY'], true)) {
                 return Database::fetchAll(
                     "SELECT * FROM videos WHERE is_active = 1 AND scope IN (:scope, 'ALL') ORDER BY sort_order ASC, id DESC",
                     ['scope' => $upper]

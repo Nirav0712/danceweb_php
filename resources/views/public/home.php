@@ -1374,6 +1374,171 @@ document.addEventListener('DOMContentLoaded', function () {
 </script>
 <script async src="https://www.instagram.com/embed.js" onload="if(window.instgrm&&window.instgrm.Embeds){window.instgrm.Embeds.process();}"></script>
 
+<!-- Testimonial Videos (YouTube — Managed in Admin -> Manage Videos -> Testimonial Video) -->
+<?php if (!empty($testimonialVideos)): ?>
+<section id="testimonial-videos-section" class="py-16 sm:py-20 bg-white relative overflow-hidden w-full border-t border-slate-100">
+    <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 relative z-10">
+        <div class="text-center max-w-3xl mx-auto mb-10 sm:mb-12 space-y-2">
+            <div class="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-[10px] sm:text-[11px] font-bold text-amber-700 uppercase tracking-widest shadow-xs">
+                <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                <span>TESTIMONIAL VIDEOS</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-slate-900 tracking-tight leading-snug">
+                Video Testimonials
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 max-w-xl mx-auto leading-relaxed">
+                Watch real stories, parent feedback, and student reflections directly from our academy community.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <?php foreach ($testimonialVideos as $tVid):
+                $ytId = (string)($tVid['youtube_video_id'] ?? '');
+                $isIg = strncmp($ytId, 'ig:', 3) === 0;
+                $igCode = $isIg ? substr($ytId, 3) : '';
+                $rawUrl = (string)($tVid['youtube_url'] ?? '');
+                $thumbUrl = !empty($tVid['thumbnail_url'])
+                    ? $tVid['thumbnail_url']
+                    : ($isIg ? '/assets/gallery/1.jpg' : "https://img.youtube.com/vi/{$ytId}/hqdefault.jpg");
+                $vTitle = $tVid['title'] ?? 'Testimonial Video';
+                $vDesc = $tVid['description'] ?? '';
+                $slotId = 'home-tvid-slot-' . (int)($tVid['id'] ?? 0);
+            ?>
+                <article class="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-[0_8px_30px_rgba(15,23,42,0.06)] hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between group relative">
+                    <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-amber-500 via-pink-500 to-purple-600 z-20"></div>
+                    <div>
+                        <div id="<?= htmlspecialchars($slotId, ENT_QUOTES, 'UTF-8') ?>" class="aspect-video bg-slate-950 relative overflow-hidden border-b border-slate-100">
+                            <button
+                                type="button"
+                                onclick="<?= $isIg ? "playHomeTestimonialMedia('{$slotId}', 'ig:" . htmlspecialchars($igCode, ENT_QUOTES, 'UTF-8') . "', '" . htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') . "')" : "playHomeTestimonialMedia('{$slotId}', '" . htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') . "', '" . htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') . "')" ?>"
+                                aria-label="Play <?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                class="w-full h-full relative block text-left cursor-pointer group/thumb focus:outline-none"
+                            >
+                                <img
+                                    src="<?= htmlspecialchars($thumbUrl, ENT_QUOTES, 'UTF-8') ?>"
+                                    alt="<?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>"
+                                    loading="lazy"
+                                    class="w-full h-full object-cover transition-transform duration-500 group-hover/thumb:scale-105"
+                                >
+                                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/20 to-transparent group-hover/thumb:bg-slate-950/45 transition-colors flex items-center justify-center">
+                                    <div class="w-16 h-16 rounded-full bg-red-600/95 text-white flex items-center justify-center shadow-2xl group-hover/thumb:scale-110 transition-transform border-2 border-white/85">
+                                        <svg class="w-7 h-7 fill-current ml-1" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+                                <span class="absolute bottom-3 left-3 px-2.5 py-1 rounded-full bg-slate-950/80 text-white text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5 border border-white/20">
+                                    <span class="text-red-400">▶</span>
+                                    <span>Click to Play</span>
+                                </span>
+                            </button>
+                        </div>
+
+                        <div class="p-6 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 font-bold">
+                                    <span>Testimonial Video</span>
+                                </span>
+                                <button
+                                    type="button"
+                                    onclick="openHomeTestimonialModal('<?= htmlspecialchars($ytId, ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vTitle), ENT_QUOTES, 'UTF-8') ?>', '<?= htmlspecialchars(addslashes($vDesc), ENT_QUOTES, 'UTF-8') ?>')"
+                                    class="text-[11px] font-bold text-slate-500 hover:text-slate-900 cursor-pointer"
+                                >
+                                    ⛶ Expand
+                                </button>
+                            </div>
+
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 group-hover:text-pink-600 transition-colors leading-snug line-clamp-2">
+                                <?= htmlspecialchars($vTitle, ENT_QUOTES, 'UTF-8') ?>
+                            </h3>
+
+                            <?php if (!empty($vDesc)): ?>
+                                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-3">
+                                    <?= htmlspecialchars($vDesc, ENT_QUOTES, 'UTF-8') ?>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+
+                    <?php if ($rawUrl !== ''): ?>
+                        <div class="px-6 pb-5 pt-2 border-t border-slate-50 text-xs">
+                            <a href="<?= htmlspecialchars($rawUrl, ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-slate-500 hover:text-pink-600 transition-colors">
+                                <span><?= $isIg ? 'Watch on Instagram' : 'Watch on YouTube' ?></span>
+                                <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+                </article>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<!-- Testimonial Video Theater Modal -->
+<div id="homeTestimonialVideoModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 sm:p-8" onclick="closeHomeTestimonialModal()" role="dialog" aria-modal="true" aria-label="Testimonial Video Player">
+    <div onclick="event.stopPropagation()" class="w-full max-w-5xl bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-800">
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 text-white">
+            <div class="pr-4">
+                <h3 id="homeTestimonialModalTitle" class="font-bold text-base sm:text-lg line-clamp-1"></h3>
+                <p id="homeTestimonialModalDesc" class="text-xs text-slate-400 line-clamp-1 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeHomeTestimonialModal()" aria-label="Close testimonial video" class="p-2 rounded-full bg-white/10 hover:bg-pink-600 text-white transition-colors cursor-pointer">✕</button>
+        </div>
+        <div class="aspect-video w-full bg-black">
+            <iframe id="homeTestimonialModalIframe" src="" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+    </div>
+</div>
+
+<script>
+function playHomeTestimonialMedia(slotId, mediaId, title) {
+    var slot = document.getElementById(slotId);
+    if (!slot || !mediaId) return;
+    var iframe = document.createElement('iframe');
+    if (String(mediaId).indexOf('ig:') === 0) {
+        iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(String(mediaId).slice(3)) + '/embed/captioned/';
+        iframe.className = 'w-full h-full border-0 bg-white';
+    } else {
+        iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(mediaId) + '?autoplay=1&rel=0&modestbranding=1';
+        iframe.className = 'w-full h-full border-0';
+    }
+    iframe.title = title || 'Testimonial Video';
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('allowfullscreen', '');
+    slot.innerHTML = '';
+    slot.appendChild(iframe);
+}
+
+function openHomeTestimonialModal(mediaId, title, desc) {
+    var modal = document.getElementById('homeTestimonialVideoModal');
+    var iframe = document.getElementById('homeTestimonialModalIframe');
+    var tEl = document.getElementById('homeTestimonialModalTitle');
+    var dEl = document.getElementById('homeTestimonialModalDesc');
+    if (modal && iframe) {
+        if (String(mediaId).indexOf('ig:') === 0) {
+            iframe.src = 'https://www.instagram.com/reel/' + encodeURIComponent(String(mediaId).slice(3)) + '/embed/captioned/';
+        } else {
+            iframe.src = 'https://www.youtube.com/embed/' + encodeURIComponent(mediaId) + '?autoplay=1&rel=0&modestbranding=1';
+        }
+        if (tEl) tEl.textContent = title || '';
+        if (dEl) dEl.textContent = desc || '';
+        modal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+function closeHomeTestimonialModal() {
+    var modal = document.getElementById('homeTestimonialVideoModal');
+    var iframe = document.getElementById('homeTestimonialModalIframe');
+    if (iframe) iframe.src = '';
+    if (modal) modal.classList.add('hidden');
+    document.body.style.overflow = '';
+}
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') closeHomeTestimonialModal();
+});
+</script>
+<?php endif; ?>
+
 <!-- Words From Our Families / Parent Reflections (SS 1 Reference Design) -->
 <?php if (!empty($testimonials)):
 $testHeading = $sections['testimonials']['heading'] ?? 'Words From Our Families';

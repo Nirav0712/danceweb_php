@@ -3,6 +3,7 @@ $scopeMeta = [
     'NATIONAL' => ['label' => 'National — Electronic Media', 'class' => 'bg-pink-50 text-pink-700 border-pink-200'],
     'INTERNATIONAL' => ['label' => 'International — Electronic Media', 'class' => 'bg-cyan-50 text-cyan-700 border-cyan-200'],
     'GALLERY' => ['label' => 'Video Gallery Only', 'class' => 'bg-purple-50 text-purple-700 border-purple-200'],
+    'TESTIMONIAL' => ['label' => 'Testimonial Video — Homepage', 'class' => 'bg-amber-50 text-amber-700 border-amber-200'],
     'ALL' => ['label' => 'All Video Sections', 'class' => 'bg-emerald-50 text-emerald-700 border-emerald-200'],
 ];
 ?>
@@ -111,6 +112,7 @@ $scopeMeta = [
                             <option value="NATIONAL">National News — Electronic Media</option>
                             <option value="INTERNATIONAL">International News — Electronic Media</option>
                             <option value="GALLERY">Video Gallery Only</option>
+                            <option value="TESTIMONIAL">Testimonial Video — Homepage</option>
                             <option value="ALL">All Sections (National, International &amp; Gallery)</option>
                         </select>
                     </div>
@@ -169,7 +171,7 @@ $scopeMeta = [
                     </div>
                 </div>
                 <p class="mt-3 text-[11px] text-slate-500">
-                    Videos added under <strong>National</strong> or <strong>International</strong> appear automatically under <strong>News &rarr; Electronic Media</strong>.
+                    Videos added under <strong>National</strong> or <strong>International</strong> appear under <strong>News &rarr; Electronic Media</strong>; <strong>Testimonial Video</strong> appears on the <strong>Homepage</strong> below Instagram Reels.
                 </p>
             </div>
         </form>
@@ -182,6 +184,7 @@ $scopeMeta = [
             <a href="/admin/videos?scope=NATIONAL" class="px-3.5 py-1.5 rounded-lg font-semibold <?= $scopeFilter === 'NATIONAL' ? 'bg-pink-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">National Electronic Media</a>
             <a href="/admin/videos?scope=INTERNATIONAL" class="px-3.5 py-1.5 rounded-lg font-semibold <?= $scopeFilter === 'INTERNATIONAL' ? 'bg-cyan-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">International Electronic Media</a>
             <a href="/admin/videos?scope=GALLERY" class="px-3.5 py-1.5 rounded-lg font-semibold <?= $scopeFilter === 'GALLERY' ? 'bg-purple-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">Video Gallery</a>
+            <a href="/admin/videos?scope=TESTIMONIAL" class="px-3.5 py-1.5 rounded-lg font-semibold <?= $scopeFilter === 'TESTIMONIAL' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200' ?>">Testimonial Videos</a>
         </div>
         <span class="text-xs text-slate-500">Showing <strong><?= count($videos) ?></strong> videos</span>
     </div>
@@ -456,6 +459,7 @@ $scopeMeta = [
                     <option value="NATIONAL">National News — Electronic Media</option>
                     <option value="INTERNATIONAL">International News — Electronic Media</option>
                     <option value="GALLERY">Video Gallery Only</option>
+                    <option value="TESTIMONIAL">Testimonial Video — Homepage</option>
                     <option value="ALL">All Sections</option>
                 </select>
             </div>
