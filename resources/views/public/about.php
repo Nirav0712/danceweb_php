@@ -8,7 +8,10 @@ $directorName = $settings['director_name'] ?? 'Tirthraj Trivedi';
 $foundedData = !empty($sections['about_founded']['content']) ? json_decode($sections['about_founded']['content'], true) : [];
 $foundedHeading = $sections['about_founded']['heading'] ?? 'Founded in 2002';
 $foundedBadge = $sections['about_founded']['subheading'] ?? 'ABOUT US';
-$foundedImage = $sections['about_founded']['image_url'] ?? '/assets/about/founded-2002-stage.jpg';
+$foundedImage = trim((string)($sections['about_founded']['image_url'] ?? ''));
+if ($foundedImage === '' || $foundedImage === '/assets/about/founded-2002-stage.jpg' || $foundedImage === '/assets/about/aboutimg2.png') {
+    $foundedImage = '/assets/about/founded-2002-cm-honor.jpg';
+}
 $estYear = $foundedData['est_year'] ?? $foundingYear;
 $studentsTrained = $foundedData['students_trained'] ?? '6,000+ Students Trained';
 $foundedP1 = $foundedData['p1'] ?? "Founded in {$foundingYear} by Director {$directorName} with just 14 students, our academy has grown into a prestigious institution that has proudly trained more than 6,000 young learners. Guided by a strong vision to nurture India’s culture, traditions, and values in the next generation, we have become a trusted platform for children aged 4 to 14 years to learn, express, and shine.";

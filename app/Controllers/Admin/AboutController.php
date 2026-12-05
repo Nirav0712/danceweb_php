@@ -115,7 +115,7 @@ class AboutController extends BaseAdminController
         };
 
         // 2. Founded in 2002 Section
-        $foundedImage = trim($data['founded_image_url'] ?? '/assets/about/founded-2002-stage.jpg');
+        $foundedImage = trim($data['founded_image_url'] ?? '/assets/about/founded-2002-cm-honor.jpg');
         if (!empty($_FILES['founded_image']['tmp_name'])) {
             try {
                 $upload = UploadService::uploadImage($_FILES['founded_image'], 'about');

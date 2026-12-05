@@ -48,7 +48,7 @@ $checks = [
     // SS 1 Section 1: Founded in 2002
     'Section 1 badge present (ABOUT US)' => strpos($html, 'ABOUT US') !== false,
     'Section 1 heading present (Founded in 2002)' => strpos($html, 'Founded in 2002') !== false,
-    'Section 1 stage photo present' => strpos($html, 'founded-2002-stage.jpg') !== false || strpos($html, 'aboutimg2.png') !== false,
+    'Section 1 stage photo present' => strpos($html, 'founded-2002-cm-honor.jpg') !== false || strpos($html, 'aboutimg2.png') !== false,
     'Section 1 Est. 2002 and 6,000+ Students Trained badges' => strpos($html, 'Est. 2002') !== false && strpos($html, '6,000+ Students Trained') !== false,
     'Section 1 narrative paragraph 1 present' => strpos($html, 'Founded in 2002 by Director Tirthraj Trivedi with just 14 students') !== false,
     'Section 1 narrative paragraph 2 present' => strpos($html, 'Government-Registered Institution') !== false,
