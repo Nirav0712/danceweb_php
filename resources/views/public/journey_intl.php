@@ -1,658 +1,460 @@
 <?php
-ob_start();
+use App\Services\InternationalGalleryService;
 
-$pageTitle = !empty($page['title']) ? $page['title'] : 'International Journey';
-$pageSubtitle = !empty($page['subtitle']) ? $page['subtitle'] : 'Participated in international folklore festivals in the last 12 years all over the world, representing Indian heritage with UNESCO partner affiliations.';
+$esc = static fn($v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+$sections = $sections ?? [];
+$events = $events ?? [];
+$intlGallery = $intlGallery ?? InternationalGalleryService::getCombinedPublicData($events);
+$intlEvents = $intlGallery['events'] ?? [];
+$presentCountries = $intlGallery['countries'] ?? [];
 
-$sectionKey = 'international_map_showcase';
-$mapSec = $sections[$sectionKey] ?? [];
-$mapData = !empty($mapSec['content']) ? json_decode($mapSec['content'], true) : [];
+$heroHeading = $sections['intl_hero']['heading'] ?? ($page['title'] ?? 'International Journey');
+$heroSubheading = $sections['intl_hero']['subheading'] ?? 'UNESCO Accredited Global Cultural Diplomacy';
+$heroContent = $sections['intl_hero']['content'] ?? 'Explore our international journey through world dance festivals, cultural exchange programs, and global performances representing Indian folk heritage.';
 
-$heroBadge = $mapData['hero_badge'] ?? ($mapSec['subheading'] ?? 'Global Representation Across 15+ Nations');
-
-// 15 Countries Mapping with authentic flags from /assets/international/
-$countryFlagsMap = [
-    'ca' => ['name' => 'Canada', 'flag' => '/assets/international/ca.png', 'aliases' => ['canada', 'ca']],
-    'gb' => ['name' => 'United Kingdom', 'flag' => '/assets/international/gb.png', 'aliases' => ['united kingdom', 'uk', 'gb', 'england', 'britain', 'london']],
-    'fr' => ['name' => 'France', 'flag' => '/assets/international/fr.png', 'aliases' => ['france', 'fr', 'paris']],
-    'es' => ['name' => 'Spain', 'flag' => '/assets/international/es.png', 'aliases' => ['spain', 'es', 'barcelona']],
-    'cz' => ['name' => 'Czech Republic', 'flag' => '/assets/international/cz.png', 'aliases' => ['czech republic', 'czech', 'cz', 'prague']],
-    'pl' => ['name' => 'Poland', 'flag' => '/assets/international/pl.png', 'aliases' => ['poland', 'pl', 'krakow']],
-    'ch' => ['name' => 'Switzerland', 'flag' => '/assets/international/ch.png', 'aliases' => ['switzerland', 'ch', 'geneva', 'swiss']],
-    'de' => ['name' => 'Germany', 'flag' => '/assets/international/de.png', 'aliases' => ['germany', 'de', 'berlin']],
-    'tr' => ['name' => 'Turkey', 'flag' => '/assets/international/tr.png', 'aliases' => ['turkey', 'tr', 'istanbul']],
-    'om' => ['name' => 'Oman', 'flag' => '/assets/international/om.png', 'aliases' => ['oman', 'om', 'muscat']],
-    'ae' => ['name' => 'United Arab Emirates', 'flag' => '/assets/international/ae.png', 'aliases' => ['united arab emirates', 'uae', 'ae', 'dubai']],
-    'cn' => ['name' => 'China', 'flag' => '/assets/international/cn.png', 'aliases' => ['china', 'cn', 'shanghai', 'beijing']],
-    'th' => ['name' => 'Thailand', 'flag' => '/assets/international/th.png', 'aliases' => ['thailand', 'th', 'bangkok']],
-    'my' => ['name' => 'Malaysia', 'flag' => '/assets/international/my.png', 'aliases' => ['malaysia', 'my', 'kuala lumpur']],
-    'sg' => ['name' => 'Singapore', 'flag' => '/assets/international/sg.png', 'aliases' => ['singapore', 'sg']],
-];
-
-// Fallback international events from React archive
-$allFallbackEvents = [
-    [
-        'id' => 101,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'London Book of World Records Cultural Tour',
-        'festival_name' => 'UK International Youth Dance Conclave',
-        'country' => 'United Kingdom',
-        'country_code' => 'GB',
-        'city' => 'London',
-        'year' => 2023,
-        'description' => 'Historical performance at premier auditoriums in London, officially recognized in the London Book of World Records for mass youth synchronization in traditional Gujarati Garba and Folk attire.',
-        'participants_count' => 35,
-        'cover_image_url' => '/assets/homepage/2025UK.jpeg',
-    ],
-    [
-        'id' => 102,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'International Youth Folklore Festival',
-        'festival_name' => 'UNESCO CIOFF World Folklore Utsav',
-        'country' => 'Turkey',
-        'country_code' => 'TR',
-        'city' => 'Istanbul',
-        'year' => 2022,
-        'description' => 'Performed authentic Gujarati Garba and Bhavai on European stages representing India in collaboration with CIOFF UNESCO accredited partners.',
-        'participants_count' => 25,
-        'cover_image_url' => '/assets/international/turkey.jpg',
-    ],
-    [
-        'id' => 103,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Paris International Folklore Rendezvous',
-        'festival_name' => 'Festival International de Folklore CIOFF France',
-        'country' => 'France',
-        'country_code' => 'FR',
-        'city' => 'Paris',
-        'year' => 2021,
-        'description' => 'Represented Indian folk arts and mythological mudras before international delegations and European cultural institutions.',
-        'participants_count' => 22,
-        'cover_image_url' => '/assets/gallery/2.jpg',
-    ],
-    [
-        'id' => 104,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Indo-Arab Cultural Heritage Conclave',
-        'festival_name' => 'Dubai International Dance Meet',
-        'country' => 'United Arab Emirates',
-        'country_code' => 'AE',
-        'city' => 'Dubai',
-        'year' => 2019,
-        'description' => 'Showcased traditional Indian folk dance before the international diaspora, earning accolades for precision coordination.',
-        'participants_count' => 20,
-        'cover_image_url' => '/assets/international/dubai.jpg',
-    ],
-    [
-        'id' => 105,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Toronto International Children Folk Festival',
-        'festival_name' => 'Canada World Folk Utsav',
-        'country' => 'Canada',
-        'country_code' => 'CA',
-        'city' => 'Toronto',
-        'year' => 2023,
-        'description' => 'Presented authentic Gujarati Garba, Dandiya, and Bhavai at Toronto and Vancouver community amphitheaters to standing ovations.',
-        'participants_count' => 30,
-        'cover_image_url' => '/assets/gallery/1.jpg',
-    ],
-    [
-        'id' => 106,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Barcelona Mediterranean Folk Arts Festival',
-        'festival_name' => 'Festival de Danza Infantil de Espana',
-        'country' => 'Spain',
-        'country_code' => 'ES',
-        'city' => 'Barcelona',
-        'year' => 2020,
-        'description' => 'Vibrant inter-cultural presentation celebrating rhythm, hand-prop choreography, and Indian folk traditions on Mediterranean stages.',
-        'participants_count' => 24,
-        'cover_image_url' => '/assets/gallery/3.jpg',
-    ],
-    [
-        'id' => 107,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Prague Folklore Days Festival',
-        'festival_name' => 'International Folklore Assembly',
-        'country' => 'Czech Republic',
-        'country_code' => 'CZ',
-        'city' => 'Prague',
-        'year' => 2019,
-        'description' => 'Showcasing authentic Gujarati costumes, brass pot balances, and rhythmic footwork to thousands of international attendees in Prague.',
-        'participants_count' => 26,
-        'cover_image_url' => '/assets/gallery/4.jpg',
-    ],
-    [
-        'id' => 108,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Krakow International Folklore Gala',
-        'festival_name' => 'Polonia Cultural Exchange',
-        'country' => 'Poland',
-        'country_code' => 'PL',
-        'city' => 'Krakow',
-        'year' => 2019,
-        'description' => 'Ensemble recitals demonstrating India’s unity in diversity and traditional folk expressions with certified accolades.',
-        'participants_count' => 22,
-        'cover_image_url' => '/assets/gallery/5.jpg',
-    ],
-    [
-        'id' => 109,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Geneva Inter-Cultural Peace Assembly',
-        'festival_name' => 'Swiss Global Folklore Forum',
-        'country' => 'Switzerland',
-        'country_code' => 'CH',
-        'city' => 'Geneva',
-        'year' => 2019,
-        'description' => 'Special invitation presentation highlighting the spiritual and meditative dimensions of traditional Indian dance.',
-        'participants_count' => 18,
-        'cover_image_url' => '/assets/gallery/6.jpg',
-    ],
-    [
-        'id' => 110,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Berlin International Youth Carnival of Cultures',
-        'festival_name' => 'Karneval der Kulturen',
-        'country' => 'Germany',
-        'country_code' => 'DE',
-        'city' => 'Berlin',
-        'year' => 2018,
-        'description' => 'High-energy Bollywood and traditional Dandiya performances acclaimed for precision and exuberant stage dynamism.',
-        'participants_count' => 28,
-        'cover_image_url' => '/assets/gallery/7.jpg',
-    ],
-    [
-        'id' => 111,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Muscat Cultural Heritage Conclave',
-        'festival_name' => 'Indo-Oman Heritage Festival',
-        'country' => 'Oman',
-        'country_code' => 'OM',
-        'city' => 'Muscat',
-        'year' => 2017,
-        'description' => 'Cultural diplomatic performance before community leaders and international delegations in Muscat.',
-        'participants_count' => 16,
-        'cover_image_url' => '/assets/gallery/8.jpg',
-    ],
-    [
-        'id' => 112,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Beijing & Shanghai Youth Dance Forum',
-        'festival_name' => 'Asian International Folk Festival',
-        'country' => 'China',
-        'country_code' => 'CN',
-        'city' => 'Shanghai',
-        'year' => 2016,
-        'description' => 'A milestone tour bridging Asian heritage arts through dynamic group Garba and semi-classical choreographies.',
-        'participants_count' => 20,
-        'cover_image_url' => '/assets/gallery/bd10.JPG',
-    ],
-    [
-        'id' => 113,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'South-East Asian Youth Dance Assembly',
-        'festival_name' => 'Bangkok International Arts Forum',
-        'country' => 'Thailand',
-        'country_code' => 'TH',
-        'city' => 'Bangkok',
-        'year' => 2018,
-        'description' => 'Cultural exchange program presenting Gujarati folk artistry and Rajasthani Ghoomar to Asian cultural delegations.',
-        'participants_count' => 18,
-        'cover_image_url' => '/assets/international/thailand.jpg',
-    ],
-    [
-        'id' => 114,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Kuala Lumpur Asian Folklore Gala',
-        'festival_name' => 'Malaysian Heritage Arts Festival',
-        'country' => 'Malaysia',
-        'country_code' => 'MY',
-        'city' => 'Kuala Lumpur',
-        'year' => 2015,
-        'description' => 'Celebrating shared cultural rhythms with youth ensembles across South-East Asia.',
-        'participants_count' => 16,
-        'cover_image_url' => '/assets/gallery/fd1.jpg',
-    ],
-    [
-        'id' => 115,
-        'event_type' => 'INTERNATIONAL',
-        'title' => 'Singapore Asian Youth Arts Conclave',
-        'festival_name' => 'Global Singapore Arts Exchange',
-        'country' => 'Singapore',
-        'country_code' => 'SG',
-        'city' => 'Singapore',
-        'year' => 2015,
-        'description' => 'International platform showcasing Indian folk expressions to an enthusiastic global audience in Singapore.',
-        'participants_count' => 18,
-        'cover_image_url' => '/assets/gallery/cd1.jpg',
-    ],
-];
-
-// Combine DB events with fallbacks to guarantee rich 15-nation tour showcase
-$dbCodes = [];
-foreach ($events as $dbEvt) {
-    if (!empty($dbEvt['country_code'])) {
-        $dbCodes[] = strtolower($dbEvt['country_code']);
-    } elseif (!empty($dbEvt['country'])) {
-        $dbCodes[] = strtolower($dbEvt['country']);
-    }
-}
-
-$displayEvents = $events;
-foreach ($allFallbackEvents as $fb) {
-    $fbCode = strtolower($fb['country_code'] ?? '');
-    $fbCountry = strtolower($fb['country'] ?? '');
-    if (!in_array($fbCode, $dbCodes, true) && !in_array($fbCountry, $dbCodes, true)) {
-        $displayEvents[] = $fb;
-    }
-}
+$defaultSelectedKey = $intlEvents[0]['key'] ?? '';
 ?>
 
-<div class="min-h-screen text-slate-900 relative overflow-hidden bg-white">
-    <!-- =========================================================================
-        HERO BANNER: International Journey & Global Representation (SS 1 Matching)
-        ========================================================================= -->
-    <section class="relative bg-gradient-to-r from-gray-950 via-slate-900 to-gray-950 text-white py-20 lg:py-24 overflow-hidden">
-        <!-- Top Iridescent Rainbow Line -->
-        <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-r from-pink-500 via-amber-400 via-emerald-400 via-cyan-400 to-purple-500 opacity-80"></div>
-        <div class="absolute -top-24 -left-24 w-96 h-96 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl pointer-events-none"></div>
+<style>
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .intl-reveal { animation: fadeSlideUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .intl-row {
+    transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .intl-row.is-selected {
+    background: linear-gradient(90deg, rgba(225, 29, 116, 0.08) 0%, rgba(255, 255, 255, 0.96) 100%);
+    box-shadow: inset 4px 0 0 #d83b72;
+  }
+  .intl-photo-card {
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.32s ease;
+  }
+  .intl-photo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.22);
+  }
+</style>
 
-        <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 text-center relative z-10">
-            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-widest text-white shadow-sm mb-4 border border-white/20 bg-white/10 backdrop-blur-md">
-                <span class="w-2 h-2 rounded-full bg-gradient-to-r from-pink-500 via-amber-400 to-cyan-400 animate-pulse"></span>
-                <?= htmlspecialchars($heroBadge, ENT_QUOTES, 'UTF-8') ?>
-            </span>
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white">
-                <?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?>
-            </h1>
-            <p class="mt-4 text-base sm:text-lg text-gray-300 max-w-3xl mx-auto font-normal">
-                <?= htmlspecialchars($pageSubtitle, ENT_QUOTES, 'UTF-8') ?>
-            </p>
-        </div>
-    </section>
+<!-- ── 1. Compact Header Banner ── -->
+<section class="relative overflow-hidden bg-slate-950 text-white pt-16 pb-14 px-4 sm:px-6 lg:px-8 border-b border-white/10">
+  <div class="pointer-events-none absolute -top-24 left-1/4 w-[28rem] h-[28rem] rounded-full bg-rose-600/15 blur-3xl"></div>
+  <div class="pointer-events-none absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-amber-500/10 blur-3xl"></div>
 
-    <!-- =========================================================================
-        SECTION 1: GLOBAL ACCREDITATIONS BAR (SS 1 Matching)
-        ========================================================================= -->
-    <section class="bg-gradient-to-r from-amber-50/60 via-white to-amber-50/60 text-slate-800 py-5 border-b border-rose-100/80 shadow-xs relative z-20">
-        <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-700">
-            <div class="flex items-center gap-2">
-                <svg class="h-4 w-4 text-pink-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
-                <span>CIOFF - OFFICIAL PARTNER OF UNESCO</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <svg class="h-4 w-4 text-cyan-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
-                <span>IOV - INTERNATIONAL ORGANIZATION OF FOLK ART</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <svg class="h-4 w-4 text-purple-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"/></svg>
-                <span>IAF - INTERNATIONAL ASSOCIATION OF FOLKLORE</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================================
-        SECTION 2: 15 COUNTRIES QUICK FILTER SELECTOR BAR (SS 1 Matching)
-        ========================================================================= -->
-    <section class="py-6 bg-white/80 backdrop-blur-md border-b border-slate-200/60 sticky top-16 z-30 shadow-xs">
-        <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12">
-            <div class="flex items-center justify-between gap-4 mb-3">
-                <div class="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-pink-600">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
-                    <span>SELECT COUNTRY TO FILTER TOUR PHOTOS:</span>
-                </div>
-
-                <button
-                    type="button"
-                    id="resetFilterBtn"
-                    onclick="filterByCountry(null)"
-                    class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100 text-pink-700 hover:bg-pink-200 text-xs font-bold transition-colors cursor-pointer"
-                >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    <span>Show All 15 Countries</span>
-                </button>
-            </div>
-
-            <!-- Horizontal Country Pills Slider -->
-            <div class="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none">
-                <button
-                    type="button"
-                    id="btn-all-tours"
-                    onclick="filterByCountry(null)"
-                    class="country-filter-pill px-4 py-2 rounded-xl text-xs font-bold tracking-wider shrink-0 transition-all cursor-pointer bg-pink-600 text-white shadow-md scale-105"
-                >
-                    All Tours (<span id="visible-count"><?= count($displayEvents) ?></span>)
-                </button>
-
-                <?php foreach ($countryFlagsMap as $code => $cData): ?>
-                    <button
-                        type="button"
-                        id="btn-country-<?= $code ?>"
-                        onclick="filterByCountry('<?= $code ?>', '<?= htmlspecialchars($cData['name'], ENT_QUOTES, 'UTF-8') ?>', '<?= $cData['flag'] ?>')"
-                        class="country-filter-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl shrink-0 transition-all text-xs font-bold cursor-pointer bg-white hover:bg-slate-50 text-slate-800 border border-slate-200/80 shadow-xs"
-                    >
-                        <img
-                            src="<?= $cData['flag'] ?>"
-                            alt="<?= htmlspecialchars($cData['name'], ENT_QUOTES, 'UTF-8') ?>"
-                            class="w-5 h-3.5 object-cover rounded-xs border border-slate-200 shrink-0"
-                            onerror="this.src='/assets/about/founded-2002-stage.jpg';"
-                        >
-                        <span><?= htmlspecialchars($cData['name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    </button>
-                <?php endforeach; ?>
-            </div>
-        </div>
-    </section>
-
-    <!-- Active Country Filter Notification Banner (Revealed via JS) -->
-    <div id="activeCountryBanner" class="hidden w-full px-3 sm:px-6 lg:px-8 xl:px-12 pt-8">
-        <div class="max-w-5xl mx-auto p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-pink-50 via-white to-purple-50 border-2 border-pink-400 shadow-xl flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <img
-                    id="activeCountryFlag"
-                    src=""
-                    alt=""
-                    class="w-12 h-8 rounded-lg object-cover shadow-sm border border-white/80 shrink-0"
-                >
-                <div>
-                    <p class="text-xs font-black uppercase tracking-wider text-pink-600">Active Country Filter</p>
-                    <h3 id="activeCountryTitle" class="text-lg font-black text-slate-900">
-                        International Tour Archive
-                    </h3>
-                </div>
-            </div>
-
-            <button
-                type="button"
-                onclick="filterByCountry(null)"
-                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-bold hover:bg-pink-600 transition-colors shadow-sm cursor-pointer shrink-0"
-            >
-                <span>View All Countries</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
-        </div>
+  <div class="max-w-6xl mx-auto text-center relative z-10 intl-reveal">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md mb-5">
+      <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse"></span>
+      <span class="text-[11px] font-bold uppercase tracking-widest text-rose-200"><?= $esc($heroSubheading) ?></span>
     </div>
 
-    <!-- =========================================================================
-        SECTION 3: 3-COLUMN INTERNATIONAL TOURS GRID (SS 1 & SS 2 Matching)
-        ========================================================================= -->
-    <section class="py-12 sm:py-20 relative overflow-hidden bg-gradient-to-b from-amber-50/40 via-rose-50/30 to-purple-50/30">
-        <!-- Ambient Blooms -->
-        <div class="absolute top-1/4 -left-24 w-[500px] h-[500px] bg-cyan-400/20 rounded-full blur-[100px] pointer-events-none"></div>
-        <div class="absolute bottom-1/4 -right-24 w-[500px] h-[500px] bg-purple-500/20 rounded-full blur-[100px] pointer-events-none"></div>
+    <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight text-white mb-4">
+      <?= $esc($heroHeading) ?>
+    </h1>
+    <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed">
+      <?= $esc($heroContent) ?>
+    </p>
 
-        <div class="w-full px-3 sm:px-6 lg:px-8 xl:px-12 relative z-10">
-            <div id="intlTourGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <?php foreach ($displayEvents as $index => $evt): ?>
-                    <?php
-                    $countryName = !empty($evt['country']) ? $evt['country'] : 'International';
-                    $countryCode = !empty($evt['country_code']) ? strtolower($evt['country_code']) : '';
-                    if (empty($countryCode)) {
-                        // Attempt to resolve from country name
-                        $cLower = strtolower($countryName);
-                        foreach ($countryFlagsMap as $cKey => $cMeta) {
-                            foreach ($cMeta['aliases'] as $alias) {
-                                if (strpos($cLower, $alias) !== false) {
-                                    $countryCode = $cKey;
-                                    break 2;
-                                }
-                            }
-                        }
-                    }
+    <div class="mt-7 inline-flex flex-wrap items-center justify-center gap-4 px-5 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs font-bold tracking-wider uppercase text-slate-200">
+      <span><strong class="text-rose-400">CIOFF®</strong> UNESCO Partner</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-sky-400">IOV</strong> World</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-emerald-400">IAF</strong> Accredited</span>
+      <span class="text-slate-600">•</span>
+      <span><strong class="text-amber-300"><?= count($intlEvents) ?></strong> Tours Documented</span>
+    </div>
+  </div>
+</section>
 
-                    $displayImage = !empty($evt['cover_image_url']) ? $evt['cover_image_url'] : '/assets/gallery/' . (($index % 8) + 1) . '.jpg';
-                    $locationLabel = !empty($evt['city']) ? "{$evt['city']}, " . ($evt['country'] ?? '') : ($evt['country'] ?? '');
-                    if (empty($evt['city']) && !empty($evt['country'])) {
-                        $locationLabel = ", " . strtoupper($evt['country']);
-                    }
-                    $yearText = !empty($evt['year']) ? $evt['year'] : '2026';
-                    $participantsCount = !empty($evt['participants_count']) ? (int)$evt['participants_count'] : null;
-                    ?>
-                    <div
-                        class="intl-tour-card group relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-500 hover:-translate-y-2.5 hover:shadow-[0_25px_50px_-12px_rgba(236,72,153,0.35)] border border-white/90 overflow-hidden bg-white/95 backdrop-blur-md shadow-md"
-                        data-country-code="<?= htmlspecialchars($countryCode, ENT_QUOTES, 'UTF-8') ?>"
-                        data-country-name="<?= htmlspecialchars(strtolower($countryName), ENT_QUOTES, 'UTF-8') ?>"
-                    >
-                        <!-- Top Color Accent Bar (SS 2 Matching pink/purple gradient) -->
-                        <div class="absolute top-0 inset-x-0 h-2.5 bg-gradient-to-r from-pink-500 via-rose-400 to-purple-600 rounded-t-3xl shadow-xs"></div>
+<!-- ── 2. Present Countries Strip + International Events & Performances Table ── -->
+<section class="py-14 px-4 sm:px-6 lg:px-8 bg-[#f8fafc] min-h-[70vh]">
+  <div class="max-w-6xl mx-auto">
 
-                        <div class="space-y-4 relative z-10 pt-1">
-                            <!-- Stage Image with Zoom Lightbox -->
-                            <div
-                                onclick="openTourLightbox('<?= htmlspecialchars($displayImage, ENT_QUOTES, 'UTF-8') ?>')"
-                                class="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gray-100 border-2 border-white/80 shadow-md cursor-pointer group/img"
-                            >
-                                <img
-                                    src="<?= htmlspecialchars($displayImage, ENT_QUOTES, 'UTF-8') ?>"
-                                    alt="<?= htmlspecialchars($evt['title'] ?? 'International Tour', ENT_QUOTES, 'UTF-8') ?>"
-                                    class="w-full h-full object-cover transition-transform duration-500 group-hover/img:scale-108"
-                                    onerror="this.src='/assets/gallery/<?= ($index % 8) + 1 ?>.jpg';"
-                                >
+    <!-- Section Heading -->
+    <div class="text-center mb-10 intl-reveal">
+      <h2 class="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+        International Events &amp; Performances
+      </h2>
+      <p class="mt-2.5 text-sm sm:text-base text-slate-500 max-w-2xl mx-auto">
+        Explore our international journey through world dance festivals, cultural exchange programs, and global performances.
+      </p>
+    </div>
 
-                                <!-- Country / Location badge on image -->
-                                <div class="absolute top-3 left-3 p-1 rounded-lg bg-gray-950/75 backdrop-blur-xs border border-white/30 shadow-md flex items-center gap-1.5 px-2 z-10">
-                                    <span class="w-2 h-2 rounded-full bg-pink-400 animate-pulse"></span>
-                                    <span class="text-[10px] font-black text-white uppercase"><?= htmlspecialchars($countryName, ENT_QUOTES, 'UTF-8') ?></span>
-                                </div>
-
-                                <!-- Hover Overlay -->
-                                <div class="absolute inset-0 bg-gray-950/50 backdrop-blur-xs opacity-0 group-hover/img:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-bold text-xs">
-                                    <svg class="h-5 w-5 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-                                    <span>View Photo</span>
-                                </div>
-                            </div>
-
-                            <!-- Metadata Badges Row (SS 2 Matching) -->
-                            <div class="flex items-center justify-between text-xs pt-1">
-                                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold uppercase tracking-wider text-[11px] border backdrop-blur-md bg-pink-50 text-pink-700 border-pink-200">
-                                    <svg class="h-3 w-3 text-pink-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                    <span><?= htmlspecialchars($locationLabel, ENT_QUOTES, 'UTF-8') ?></span>
-                                </span>
-                                <span class="flex items-center gap-1 font-bold text-gray-600">
-                                    <svg class="h-3.5 w-3.5 text-pink-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-                                    <?= htmlspecialchars((string)$yearText, ENT_QUOTES, 'UTF-8') ?>
-                                </span>
-                            </div>
-
-                            <!-- Event Title -->
-                            <h3 class="text-xl font-extrabold text-gray-900 group-hover:text-pink-600 transition-colors leading-snug line-clamp-2">
-                                <?= htmlspecialchars($evt['title'], ENT_QUOTES, 'UTF-8') ?>
-                            </h3>
-
-                            <!-- Event Subtitle / Festival Name -->
-                            <?php if (!empty($evt['festival_name'])): ?>
-                                <p class="text-xs font-bold text-gray-500 uppercase tracking-wider truncate">
-                                    FESTIVAL: <?= htmlspecialchars($evt['festival_name'], ENT_QUOTES, 'UTF-8') ?>
-                                </p>
-                            <?php endif; ?>
-
-                            <!-- Description -->
-                            <p class="text-sm text-gray-600 leading-relaxed font-normal line-clamp-3">
-                                <?= htmlspecialchars($evt['description'] ?? '', ENT_QUOTES, 'UTF-8') ?>
-                            </p>
-                        </div>
-
-                        <!-- Card Footer -->
-                        <div class="pt-4 mt-4 border-t border-gray-100/80 flex items-center justify-between relative z-10">
-                            <button
-                                type="button"
-                                onclick="openTourLightbox('<?= htmlspecialchars($displayImage, ENT_QUOTES, 'UTF-8') ?>')"
-                                class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-pink-600 hover:text-pink-800 transition-colors cursor-pointer"
-                            >
-                                <span>View Photo</span>
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
-                            </button>
-                            <?php if (!empty($participantsCount)): ?>
-                                <span class="text-[11px] font-bold text-gray-500 bg-gray-100/80 px-2.5 py-0.5 rounded-full border border-gray-200">
-                                    <?= $participantsCount ?> Delegates
-                                </span>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- Empty Filter State -->
-            <div id="noToursFound" class="hidden text-center py-16">
-                <div class="w-16 h-16 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center mx-auto mb-4 text-2xl font-bold">🌍</div>
-                <h3 class="text-lg font-bold text-slate-800 mb-1">No Tours Found for this Country</h3>
-                <p class="text-xs text-slate-500 mb-4">We are expanding our international archive constantly.</p>
-                <button type="button" onclick="filterByCountry(null)" class="px-4 py-2 bg-pink-600 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer">
-                    View All Countries
-                </button>
-            </div>
-        </div>
-    </section>
-
-    <!-- =========================================================================
-        LIGHTBOX PHOTO PREVIEW MODAL
-        ========================================================================= -->
-    <div
-        id="tourLightboxModal"
-        onclick="closeTourLightbox()"
-        class="hidden fixed inset-0 z-50 bg-gray-950/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
-    >
-        <div
-            onclick="event.stopPropagation()"
-            class="relative max-w-4xl max-h-[90vh] bg-gray-900 rounded-3xl overflow-hidden shadow-2xl p-2 border border-gray-800"
+    <!-- Country Filter Pills (strictly derived from uploaded folders & active events — no unused countries/maps) -->
+    <?php if (!empty($presentCountries)): ?>
+      <div id="intl-country-filters" class="flex flex-wrap items-center justify-center gap-2.5 mb-8">
+        <button
+          type="button"
+          data-country-filter="ALL"
+          class="intl-country-pill inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all shadow-sm bg-[#d83b72] text-white"
         >
-            <button
-                type="button"
-                onclick="closeTourLightbox()"
-                class="absolute top-4 right-4 z-10 p-2 rounded-full bg-gray-950/70 text-white hover:bg-pink-600 transition-colors cursor-pointer"
-                title="Close Lightbox"
-            >
-                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-            </button>
+          <span>All</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-white/20 text-[10px]"><?= count($intlEvents) ?></span>
+        </button>
+
+        <?php foreach ($presentCountries as $country): ?>
+          <button
+            type="button"
+            data-country-filter="<?= $esc($country['key']) ?>"
+            class="intl-country-pill inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-extrabold uppercase tracking-wider transition-all bg-white text-slate-700 border border-slate-200 hover:border-[#d83b72]/50 hover:text-[#d83b72] shadow-sm"
+          >
             <img
-                id="tourLightboxImg"
-                src=""
-                alt="International Tour Photo Preview"
-                class="w-full h-auto max-h-[80vh] object-contain rounded-2xl mx-auto"
-            >
+              src="<?= $esc($country['flag']) ?>"
+              alt="<?= $esc($country['name']) ?> flag"
+              class="w-5 h-3.5 rounded-[2px] object-cover border border-slate-200"
+            />
+            <span><?= $esc($country['name']) ?></span>
+            <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px]"><?= (int)$country['count'] ?></span>
+          </button>
+        <?php endforeach; ?>
+      </div>
+    <?php endif; ?>
+
+    <!-- International Events & Performances Table Card -->
+    <div class="bg-white rounded-3xl shadow-[0_10px_40px_rgba(15,23,42,0.06)] border border-slate-100 overflow-hidden mb-14">
+      <?php if (empty($intlEvents)): ?>
+        <div class="p-12 text-center text-slate-500">
+          No international events or folders found yet in <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">/public/internatimg/</code>.
         </div>
+      <?php else: ?>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse" id="intl-events-table">
+            <thead>
+              <tr class="border-b border-slate-100 bg-slate-50/70">
+                <th class="py-4 px-5 sm:px-7 text-xs sm:text-sm font-bold text-slate-700 w-32 sm:w-36">Year</th>
+                <th class="py-4 px-4 sm:px-6 text-xs sm:text-sm font-bold text-slate-700 w-24 sm:w-28">Flags</th>
+                <th class="py-4 px-4 sm:px-6 text-xs sm:text-sm font-bold text-slate-700 w-36 sm:w-44">Country</th>
+                <th class="py-4 px-5 sm:px-7 text-xs sm:text-sm font-bold text-slate-700">Festival Name</th>
+                <th class="py-4 px-5 text-xs sm:text-sm font-bold text-slate-700 text-right w-32 hidden sm:table-cell">Photos</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <?php foreach ($intlEvents as $idx => $ev): ?>
+                <?php $isSelected = ($ev['key'] === $defaultSelectedKey); ?>
+                <tr
+                  tabindex="0"
+                  role="button"
+                  aria-pressed="<?= $isSelected ? 'true' : 'false' ?>"
+                  data-event-key="<?= $esc($ev['key']) ?>"
+                  data-country-key="<?= $esc($ev['country']) ?>"
+                  class="intl-row cursor-pointer hover:bg-rose-50/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d83b72] <?= $isSelected ? 'is-selected' : '' ?>"
+                >
+                  <td class="py-4 px-5 sm:px-7 whitespace-nowrap">
+                    <span class="inline-flex items-center justify-center min-w-[78px] px-4 py-1.5 rounded-lg bg-[#d83b72] text-white text-xs font-extrabold tracking-wide shadow-sm">
+                      <?= $esc((string)$ev['year']) ?>
+                    </span>
+                  </td>
+                  <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
+                    <img
+                      src="<?= $esc($ev['flag']) ?>"
+                      alt="<?= $esc($ev['country']) ?> flag"
+                      class="w-7 h-5 rounded-[3px] object-cover border border-slate-200 shadow-xs"
+                    />
+                  </td>
+                  <td class="py-4 px-4 sm:px-6 whitespace-nowrap">
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-wide text-[#d83b72]">
+                      <?= $esc($ev['country']) ?>
+                    </span>
+                  </td>
+                  <td class="py-4 px-5 sm:px-7">
+                    <div class="text-xs sm:text-sm font-bold uppercase tracking-wide text-slate-800">
+                      <?= $esc($ev['festival']) ?>
+                    </div>
+                  </td>
+                  <td class="py-4 px-5 text-right whitespace-nowrap hidden sm:table-cell">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                      <span><?= count($ev['photos']) ?></span>
+                      <span>Photos</span>
+                    </span>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            </tbody>
+          </table>
+        </div>
+      <?php endif; ?>
     </div>
+
+    <!-- ── 3. Dynamic Event Gallery Section (Opens Selected Country-Year Folder Photos) ── -->
+    <div id="intl-event-gallery-anchor" class="scroll-mt-24">
+      <div class="relative flex items-center justify-center mb-9">
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 border-t border-slate-200" aria-hidden="true"></div>
+        <div class="relative z-10 inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-white border border-slate-200 shadow-sm">
+          <span class="text-sm sm:text-base font-bold text-slate-700">Event Gallery:</span>
+          <span id="intl-gallery-active-label" class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-[#d83b72]">
+            <?= $esc($intlEvents[0]['label'] ?? 'SELECT AN EVENT') ?>
+          </span>
+        </div>
+      </div>
+
+      <div id="intl-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <?php if (!empty($intlEvents[0]['photos'])): ?>
+          <?php foreach ($intlEvents[0]['photos'] as $pIdx => $photoUrl): ?>
+            <button
+              type="button"
+              data-gallery-index="<?= $pIdx ?>"
+              class="intl-photo-card group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-200 border border-slate-200/80 shadow-sm text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d83b72]"
+            >
+              <img
+                src="<?= $esc($photoUrl) ?>"
+                alt="<?= $esc($intlEvents[0]['label'] . ' photo ' . ($pIdx + 1)) ?>"
+                loading="<?= $pIdx < 6 ? 'eager' : 'lazy' ?>"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4">
+                <span class="text-white text-xs font-bold tracking-wider uppercase"><?= $esc($intlEvents[0]['label']) ?></span>
+                <span class="px-2.5 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold">View</span>
+              </span>
+            </button>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </div>
+
+      <p id="intl-gallery-empty" class="hidden text-center text-sm text-slate-500 py-10">
+        No photos uploaded in this event folder yet.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ── Lightbox Modal ── -->
+<div id="tourLightboxModal" class="hidden fixed inset-0 z-[100] bg-slate-950/92 backdrop-blur-xl flex items-center justify-center p-4 sm:p-8 opacity-0 transition-opacity duration-300" role="dialog" aria-modal="true" aria-label="Event Gallery Viewer">
+  <button
+    type="button"
+    id="tourLbCloseBtn"
+    aria-label="Close gallery"
+    class="absolute top-5 right-5 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors z-30"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+  </button>
+
+  <button
+    type="button"
+    id="tourLbPrevBtn"
+    aria-label="Previous photo"
+    class="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors z-30"
+  >
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+
+  <button
+    type="button"
+    id="tourLbNextBtn"
+    aria-label="Next photo"
+    class="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center transition-colors z-30"
+  >
+    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+  </button>
+
+  <div class="max-w-5xl w-full flex flex-col items-center">
+    <img id="tourLbImg" src="" alt="" class="max-h-[78vh] max-w-full w-auto rounded-2xl object-contain shadow-2xl border border-white/10" />
+    <div class="mt-4 flex flex-wrap items-center justify-center gap-3 text-center">
+      <span id="tourLbTitle" class="text-white font-bold text-sm sm:text-base tracking-wide uppercase"></span>
+      <span id="tourLbCounter" class="px-3 py-1 rounded-full bg-white/10 text-slate-200 text-xs font-bold"></span>
+    </div>
+  </div>
 </div>
 
 <script>
-// Interactive Country Filter
-function filterByCountry(code, name, flag) {
-    var cards = document.querySelectorAll('.intl-tour-card');
-    var activeBanner = document.getElementById('activeCountryBanner');
-    var resetBtn = document.getElementById('resetFilterBtn');
-    var noFound = document.getElementById('noToursFound');
-    var countEl = document.getElementById('visible-count');
+  (function () {
+    const eventsData = <?= json_encode(array_values($intlEvents), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    const eventByKey = Object.create(null);
+    eventsData.forEach((ev) => { eventByKey[ev.key] = ev; });
 
-    // Update pill styles
-    document.querySelectorAll('.country-filter-pill').forEach(function(btn) {
-        btn.classList.remove('bg-pink-600', 'text-white', 'shadow-md', 'scale-105', 'border-2', 'border-white');
-        btn.classList.add('bg-white', 'hover:bg-slate-50', 'text-slate-800', 'border', 'border-slate-200/80', 'shadow-xs');
+    const tableRows = Array.from(document.querySelectorAll('#intl-events-table tbody tr[data-event-key]'));
+    const countryPills = Array.from(document.querySelectorAll('#intl-country-filters [data-country-filter]'));
+    const galleryLabelEl = document.getElementById('intl-gallery-active-label');
+    const galleryGridEl = document.getElementById('intl-gallery-grid');
+    const galleryEmptyEl = document.getElementById('intl-gallery-empty');
+    const galleryAnchorEl = document.getElementById('intl-event-gallery-anchor');
+
+    const lbModal = document.getElementById('tourLightboxModal');
+    const lbImg = document.getElementById('tourLbImg');
+    const lbTitle = document.getElementById('tourLbTitle');
+    const lbCounter = document.getElementById('tourLbCounter');
+    const lbCloseBtn = document.getElementById('tourLbCloseBtn');
+    const lbPrevBtn = document.getElementById('tourLbPrevBtn');
+    const lbNextBtn = document.getElementById('tourLbNextBtn');
+
+    let activeEventKey = <?= json_encode($defaultSelectedKey) ?>;
+    let activePhotos = (eventByKey[activeEventKey] && eventByKey[activeEventKey].photos) ? eventByKey[activeEventKey].photos : [];
+    let lbIndex = 0;
+
+    function selectEvent(key, scrollToGallery) {
+      const ev = eventByKey[key];
+      if (!ev) return;
+
+      activeEventKey = key;
+      activePhotos = Array.isArray(ev.photos) ? ev.photos : [];
+
+      tableRows.forEach((row) => {
+        const selected = row.getAttribute('data-event-key') === key;
+        row.classList.toggle('is-selected', selected);
+        row.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      });
+
+      if (galleryLabelEl) {
+        galleryLabelEl.textContent = ev.label || '';
+      }
+
+      if (galleryGridEl) {
+        galleryGridEl.innerHTML = '';
+        if (activePhotos.length === 0) {
+          galleryEmptyEl && galleryEmptyEl.classList.remove('hidden');
+        } else {
+          galleryEmptyEl && galleryEmptyEl.classList.add('hidden');
+          const frag = document.createDocumentFragment();
+          activePhotos.forEach((photoUrl, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-gallery-index', String(idx));
+            btn.className = 'intl-photo-card group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-200 border border-slate-200/80 shadow-sm text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#d83b72]';
+
+            const img = document.createElement('img');
+            img.src = photoUrl;
+            img.alt = (ev.label || 'Event') + ' photo ' + (idx + 1);
+            img.loading = idx < 6 ? 'eager' : 'lazy';
+            img.className = 'w-full h-full object-cover transition-transform duration-500 group-hover:scale-105';
+
+            const overlay = document.createElement('span');
+            overlay.className = 'pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between p-4';
+
+            const caption = document.createElement('span');
+            caption.className = 'text-white text-xs font-bold tracking-wider uppercase';
+            caption.textContent = ev.label || '';
+
+            const badge = document.createElement('span');
+            badge.className = 'px-2.5 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold';
+            badge.textContent = 'View';
+
+            overlay.appendChild(caption);
+            overlay.appendChild(badge);
+            btn.appendChild(img);
+            btn.appendChild(overlay);
+            frag.appendChild(btn);
+          });
+          galleryGridEl.appendChild(frag);
+        }
+      }
+
+      if (scrollToGallery && galleryAnchorEl) {
+        galleryAnchorEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    function filterByCountry(countryKey) {
+      countryPills.forEach((pill) => {
+        const isActive = pill.getAttribute('data-country-filter') === countryKey;
+        pill.classList.toggle('bg-[#d83b72]', isActive);
+        pill.classList.toggle('text-white', isActive);
+        pill.classList.toggle('bg-white', !isActive);
+        pill.classList.toggle('text-slate-700', !isActive);
+      });
+
+      let firstVisibleKey = null;
+      let activeStillVisible = false;
+
+      tableRows.forEach((row) => {
+        const matches = countryKey === 'ALL' || row.getAttribute('data-country-key') === countryKey;
+        row.style.display = matches ? '' : 'none';
+        if (matches) {
+          const rowKey = row.getAttribute('data-event-key');
+          if (!firstVisibleKey) firstVisibleKey = rowKey;
+          if (rowKey === activeEventKey) activeStillVisible = true;
+        }
+      });
+
+      if (!activeStillVisible && firstVisibleKey) {
+        selectEvent(firstVisibleKey, false);
+      }
+    }
+
+    function renderLightboxFrame() {
+      if (!activePhotos.length || !lbImg) return;
+      const ev = eventByKey[activeEventKey];
+      lbImg.src = activePhotos[lbIndex];
+      lbImg.alt = (ev ? ev.label : 'Event') + ' photo ' + (lbIndex + 1);
+      if (lbTitle) lbTitle.textContent = ev ? (ev.label + (ev.festival ? ' — ' + ev.festival : '')) : '';
+      if (lbCounter) lbCounter.textContent = (lbIndex + 1) + ' / ' + activePhotos.length;
+    }
+
+    function openLightbox(index) {
+      if (!activePhotos.length || !lbModal) return;
+      lbIndex = (index + activePhotos.length) % activePhotos.length;
+      renderLightboxFrame();
+      lbModal.classList.remove('hidden');
+      requestAnimationFrame(() => lbModal.classList.remove('opacity-0'));
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      if (!lbModal) return;
+      lbModal.classList.add('opacity-0');
+      setTimeout(() => {
+        lbModal.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 220);
+    }
+
+    tableRows.forEach((row) => {
+      const key = row.getAttribute('data-event-key');
+      row.addEventListener('click', () => selectEvent(key, true));
+      row.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          selectEvent(key, true);
+        }
+      });
     });
 
-    var visibleCount = 0;
+    countryPills.forEach((pill) => {
+      pill.addEventListener('click', () => filterByCountry(pill.getAttribute('data-country-filter')));
+    });
 
-    if (!code) {
-        // Show all
-        cards.forEach(function(card) {
-            card.classList.remove('hidden');
-            visibleCount++;
-        });
-
-        var allBtn = document.getElementById('btn-all-tours');
-        if (allBtn) {
-            allBtn.classList.remove('bg-white', 'text-slate-800');
-            allBtn.classList.add('bg-pink-600', 'text-white', 'shadow-md', 'scale-105');
-        }
-
-        if (activeBanner) activeBanner.classList.add('hidden');
-        if (resetBtn) resetBtn.classList.add('hidden');
-        if (noFound) noFound.classList.add('hidden');
-
-        // Update URL query
-        if (history.pushState) {
-            var newurl = window.location.protocol + "//" + window.location.host + window.location.pathname;
-            window.history.pushState({path:newurl}, '', newurl);
-        }
-    } else {
-        var lowerCode = code.toLowerCase();
-        cards.forEach(function(card) {
-            var cCode = (card.getAttribute('data-country-code') || '').toLowerCase();
-            var cName = (card.getAttribute('data-country-name') || '').toLowerCase();
-            if (cCode === lowerCode || cName.indexOf(lowerCode) !== -1 || (name && cName.indexOf(name.toLowerCase()) !== -1)) {
-                card.classList.remove('hidden');
-                visibleCount++;
-            } else {
-                card.classList.add('hidden');
-            }
-        });
-
-        var activeBtn = document.getElementById('btn-country-' + lowerCode);
-        if (activeBtn) {
-            activeBtn.classList.remove('bg-white', 'text-slate-800');
-            activeBtn.classList.add('bg-pink-600', 'text-white', 'shadow-md', 'scale-105', 'border-2', 'border-white');
-        }
-
-        if (activeBanner) {
-            activeBanner.classList.remove('hidden');
-            document.getElementById('activeCountryFlag').src = flag || '';
-            document.getElementById('activeCountryTitle').textContent = (name || code.toUpperCase()) + ' International Tour Archive';
-        }
-
-        if (resetBtn) resetBtn.classList.remove('hidden');
-        if (noFound) {
-            if (visibleCount === 0) noFound.classList.remove('hidden');
-            else noFound.classList.add('hidden');
-        }
-
-        // Update URL query
-        if (history.pushState) {
-            var newurl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?country=' + encodeURIComponent(lowerCode);
-            window.history.pushState({path:newurl}, '', newurl);
-        }
+    if (galleryGridEl) {
+      galleryGridEl.addEventListener('click', (e) => {
+        const card = e.target.closest('button[data-gallery-index]');
+        if (!card) return;
+        openLightbox(parseInt(card.getAttribute('data-gallery-index') || '0', 10));
+      });
     }
 
-    if (countEl) countEl.textContent = visibleCount;
-}
+    lbCloseBtn && lbCloseBtn.addEventListener('click', closeLightbox);
+    lbPrevBtn && lbPrevBtn.addEventListener('click', () => {
+      lbIndex = (lbIndex - 1 + activePhotos.length) % activePhotos.length;
+      renderLightboxFrame();
+    });
+    lbNextBtn && lbNextBtn.addEventListener('click', () => {
+      lbIndex = (lbIndex + 1) % activePhotos.length;
+      renderLightboxFrame();
+    });
+    lbModal && lbModal.addEventListener('click', (e) => {
+      if (e.target === lbModal) closeLightbox();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!lbModal || lbModal.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft') {
+        lbIndex = (lbIndex - 1 + activePhotos.length) % activePhotos.length;
+        renderLightboxFrame();
+      } else if (e.key === 'ArrowRight') {
+        lbIndex = (lbIndex + 1) % activePhotos.length;
+        renderLightboxFrame();
+      }
+    });
 
-// Check initial query parameter
-(function() {
-    var params = new URLSearchParams(window.location.search);
-    var country = params.get('country');
-    if (country) {
-        var targetBtn = document.getElementById('btn-country-' + country.toLowerCase());
-        if (targetBtn) {
-            targetBtn.click();
-        }
+    // Apply optional ?country= or ?event= URL params
+    const params = new URLSearchParams(window.location.search);
+    const paramCountry = params.get('country');
+    const paramEvent = params.get('event');
+    if (paramCountry) {
+      const matchPill = countryPills.find((p) => p.getAttribute('data-country-filter')?.toUpperCase() === paramCountry.toUpperCase());
+      if (matchPill) filterByCountry(matchPill.getAttribute('data-country-filter'));
     }
-})();
-
-// Lightbox
-function openTourLightbox(src) {
-    var modal = document.getElementById('tourLightboxModal');
-    var img = document.getElementById('tourLightboxImg');
-    if (modal && img) {
-        img.src = src;
-        modal.classList.remove('hidden');
-        document.body.style.overflow = 'hidden';
+    if (paramEvent && eventByKey[paramEvent]) {
+      selectEvent(paramEvent, false);
     }
-}
-
-function closeTourLightbox() {
-    var modal = document.getElementById('tourLightboxModal');
-    if (modal) {
-        modal.classList.add('hidden');
-        document.body.style.overflow = '';
-    }
-}
-
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
-        closeTourLightbox();
-    }
-});
+  })();
 </script>
-
-<?php
-$content = ob_get_clean();
-require __DIR__ . '/../layouts/public.php';

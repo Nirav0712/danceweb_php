@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\CSRF;
 use App\Services\ContentService;
 use App\Services\DisciplineService;
+use App\Services\InternationalGalleryService;
 use App\Services\NationalJourneyService;
 use App\Services\SeoService;
 use App\Services\VideoService;
@@ -418,7 +419,9 @@ class PublicController
 
     public function internationalJourney(Request $request): Response
     {
+        InternationalGalleryService::ensureSyncedToDatabase();
         $events = Database::fetchAll("SELECT * FROM journey_events WHERE event_type = 'INTERNATIONAL' ORDER BY year DESC, sort_order ASC, id DESC");
+        $intlGallery = InternationalGalleryService::getCombinedPublicData($events);
         $page = Database::fetchOne("SELECT * FROM pages WHERE slug = 'journey-international' LIMIT 1");
 
         $rawSections = [];
@@ -432,8 +435,8 @@ class PublicController
 
         $seo = SeoService::resolve('/journey/international', [
             'title' => $page['title'] ?? 'International Journey',
-            'metaTitle' => $page['meta_title'] ?? 'International Journey — Global Representation Across 15+ Nations',
-            'metaDescription' => $page['meta_description'] ?? 'Participated in international folklore festivals in the last 12 years all over the world, representing Indian heritage with UNESCO partner affiliations.',
+            'metaTitle' => $page['meta_title'] ?? 'International Journey — Global Folklore & Cultural Performances',
+            'metaDescription' => $page['meta_description'] ?? 'International events and performances representing Indian heritage across global folklore festivals.',
         ]);
 
         return (new Response())->html(View::render('public.journey_intl', [
@@ -445,6 +448,7 @@ class PublicController
             'page' => $page,
             'sections' => $sections,
             'events' => $events,
+            'intlGallery' => $intlGallery,
         ]));
     }
 

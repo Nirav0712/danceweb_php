@@ -49,7 +49,7 @@ $allPassed = true;
 // Clean up / set authentic defaults
 Database::query("UPDATE pages SET title = 'International Journey', subtitle = 'Participated in international folklore festivals in the last 12 years all over the world, representing Indian heritage with UNESCO partner affiliations.' WHERE slug = 'journey-international'");
 
-echo "=== 1. VERIFYING PUBLIC /journey/international RENDERING (SS 1 & SS 2 MATCHING) ===\n";
+echo "=== 1. VERIFYING PUBLIC /journey/international RENDERING (TABLE + EVENT GALLERY) ===\n";
 $_SERVER['REQUEST_METHOD'] = 'GET';
 $_SERVER['REQUEST_URI'] = '/journey/international';
 $_POST = [];
@@ -58,53 +58,22 @@ $publicController = new PublicController();
 $res = $publicController->internationalJourney(new Request());
 $html = $res->getBody();
 
+$pos2025 = strpos($html, 'data-event-key="london-2025"');
+$pos2010 = strpos($html, 'data-event-key="poland-2010"');
+
 $checks = [
     'Public /journey/international dispatches with HTTP 200' => $res->getStatus() === 200,
-    
-    // SS 1 Hero Banner
-    'Top iridescent rainbow line present' => strpos($html, 'from-pink-500 via-amber-400 via-emerald-400 via-cyan-400 to-purple-500') !== false,
-    'Hero badge present (GLOBAL REPRESENTATION ACROSS 15+ NATIONS)' => strpos($html, 'Global Representation Across 15+ Nations') !== false || strpos($html, 'GLOBAL REPRESENTATION') !== false,
     'Hero Title present (International Journey)' => strpos($html, 'International Journey') !== false,
-    'Hero Subtitle present' => strpos($html, 'Participated in international folklore festivals in the last 12 years all over the world') !== false,
-
-    // SS 1 Accreditations Bar
-    'Accreditations Bar present' => strpos($html, 'CIOFF - OFFICIAL PARTNER OF UNESCO') !== false,
-    'IOV accreditation present' => strpos($html, 'IOV - INTERNATIONAL ORGANIZATION OF FOLK ART') !== false,
-    'IAF accreditation present' => strpos($html, 'IAF - INTERNATIONAL ASSOCIATION OF FOLKLORE') !== false,
-
-    // SS 1 15-Countries Quick Selector Bar
-    'Filter bar header present' => strpos($html, 'SELECT COUNTRY TO FILTER TOUR PHOTOS:') !== false,
-    'All Tours pill button present' => strpos($html, 'All Tours') !== false,
-    'Canada flag pill present' => strpos($html, '/assets/international/ca.png') !== false && strpos($html, 'Canada') !== false,
-    'UK flag pill present' => strpos($html, '/assets/international/gb.png') !== false && strpos($html, 'United Kingdom') !== false,
-    'France flag pill present' => strpos($html, '/assets/international/fr.png') !== false && strpos($html, 'France') !== false,
-    'Spain flag pill present' => strpos($html, '/assets/international/es.png') !== false && strpos($html, 'Spain') !== false,
-    'Czech Republic flag pill present' => strpos($html, '/assets/international/cz.png') !== false && strpos($html, 'Czech Republic') !== false,
-    'Poland flag pill present' => strpos($html, '/assets/international/pl.png') !== false && strpos($html, 'Poland') !== false,
-    'Switzerland flag pill present' => strpos($html, '/assets/international/ch.png') !== false && strpos($html, 'Switzerland') !== false,
-    'Germany flag pill present' => strpos($html, '/assets/international/de.png') !== false && strpos($html, 'Germany') !== false,
-    'Turkey flag pill present' => strpos($html, '/assets/international/tr.png') !== false && strpos($html, 'Turkey') !== false,
-
-    // SS 2 3-Column Grid of International Cards
-    '3-Column Grid present' => strpos($html, 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3') !== false,
-    'Card top pink-purple accent bar present' => strpos($html, 'from-pink-500 via-rose-400 to-purple-600') !== false,
-    'Card stage photo container present' => strpos($html, 'aspect-[4/3]') !== false,
-    'Card image hover zoom present' => strpos($html, 'group-hover/img:scale-108') !== false,
-    'Card location badge present' => strpos($html, 'TURKEY') !== false || strpos($html, 'DUBAI') !== false,
-    'Card year badge present' => strpos($html, '2026') !== false || strpos($html, '2023') !== false,
-    'Card title present (Test Turkey Festival)' => strpos($html, 'Test Turkey Festival') !== false,
-    'Card title present (Indo-Arab Cultural Heritage Conclave)' => strpos($html, 'Indo-Arab Cultural Heritage Conclave') !== false,
-    'Card festival name present' => strpos($html, 'FESTIVAL: DUBAI GLOBAL VILLAGE FEST') !== false || strpos($html, 'FESTIVAL:') !== false,
-    'Card delegates badge present' => strpos($html, 'Delegates') !== false || strpos($html, 'Artists') !== false,
-    'Card footer View Photo trigger present' => strpos($html, 'openTourLightbox') !== false,
-
-    // Filter & Lightbox JS
-    'Interactive Filter JavaScript function present' => strpos($html, 'filterByCountry') !== false,
-    'Lightbox Modal present' => strpos($html, 'id="tourLightboxModal"') !== false,
-    'Lightbox JavaScript functions present' => strpos($html, 'openTourLightbox') !== false && strpos($html, 'closeTourLightbox') !== false,
-
-    // Responsive Padding matching Services, Disciplines & Stage Moments
-    'Padding matches Services & Disciplines (px-3 sm:px-6 lg:px-8 xl:px-12)' => strpos($html, 'px-3 sm:px-6 lg:px-8 xl:px-12') !== false,
+    'Section Heading present (International Events & Performances)' => strpos($html, 'International Events &amp; Performances') !== false || strpos($html, 'International Events & Performances') !== false,
+    'Table Headers present (Year, Flags, Country, Festival Name)' => strpos($html, '>Year<') !== false && strpos($html, '>Flags<') !== false && strpos($html, '>Country<') !== false && strpos($html, '>Festival Name<') !== false,
+    'Present country LONDON with UK flag (gb.png)' => strpos($html, '/assets/international/gb.png') !== false && strpos($html, 'LONDON') !== false,
+    'Present country POLAND with Poland flag (pl.png)' => strpos($html, '/assets/international/pl.png') !== false && strpos($html, 'POLAND') !== false,
+    'Present country FRANCE with France flag (fr.png)' => strpos($html, '/assets/international/fr.png') !== false && strpos($html, 'FRANCE') !== false,
+    'No unused country pills/maps (ca.png, es.png, cz.png absent)' => strpos($html, '/assets/international/ca.png') === false && strpos($html, '/assets/international/es.png') === false && strpos($html, '/assets/international/cz.png') === false,
+    'Reverse chronological ordering (2025 appears before 2010)' => $pos2025 !== false && $pos2010 !== false && $pos2025 < $pos2010,
+    'Default Event Gallery Header shows LONDON 2025' => strpos($html, 'Event Gallery:') !== false && strpos($html, 'LONDON 2025') !== false,
+    'Event Gallery grid uses 3 columns and internatimg photos' => strpos($html, 'lg:grid-cols-3') !== false && strpos($html, '/internatimg/LONDON%202025/') !== false,
+    'Dynamic selection & filter scripts + Lightbox modal present' => strpos($html, 'id="intl-events-table"') !== false && strpos($html, 'id="intl-gallery-grid"') !== false && strpos($html, 'id="tourLightboxModal"') !== false,
 ];
 
 foreach ($checks as $title => $pass) {
