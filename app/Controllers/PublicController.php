@@ -9,6 +9,7 @@ use App\Core\Database;
 use App\Core\CSRF;
 use App\Services\ContentService;
 use App\Services\DisciplineService;
+use App\Services\NationalJourneyService;
 use App\Services\SeoService;
 use App\Services\VideoService;
 
@@ -384,6 +385,7 @@ class PublicController
 
     public function nationalJourney(Request $request): Response
     {
+        NationalJourneyService::ensureReverseGallerySeeded();
         $events = Database::fetchAll("SELECT * FROM journey_events WHERE event_type = 'NATIONAL' ORDER BY year DESC, sort_order ASC, id DESC");
         $page = Database::fetchOne("SELECT * FROM pages WHERE slug = 'journey-national' LIMIT 1");
 

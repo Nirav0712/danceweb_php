@@ -4,6 +4,7 @@ namespace App\Controllers\Admin;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Database;
+use App\Services\NationalJourneyService;
 use App\Services\UploadService;
 
 class JourneyEventsController extends BaseAdminController
@@ -19,6 +20,9 @@ class JourneyEventsController extends BaseAdminController
     public function index(Request $request): Response
     {
         $this->checkPermission('journey:manage');
+        if ($this->type === 'NATIONAL') {
+            NationalJourneyService::ensureReverseGallerySeeded();
+        }
         $events = Database::fetchAll(
             'SELECT * FROM journey_events WHERE event_type = :type ORDER BY year DESC, sort_order ASC, id DESC',
             ['type' => $this->type]

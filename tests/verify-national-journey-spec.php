@@ -66,8 +66,15 @@ $checks = [
     'Hero Title present (Our National Journey)' => strpos($html, 'Our National Journey') !== false,
     'Hero Subtitle present' => strpos($html, 'Showcasing the vibrant folk heritage of Gujarat on premier national stages') !== false,
 
-    // India Map Card Removed per User Request
+    // India Map Card Removed & All 28 Reverse-Ordered 2025 -> 2003 Photos Present
     'India SVG Map removed from /journey/national' => strpos($html, 'natIndiaMapGrad') === false && strpos($html, 'Ahmedabad (HQ)') === false,
+    '2025 image (year28.jpg) present' => strpos($html, '/assets/national/year28.jpg') !== false,
+    '2003 image (year1.jpg) present' => strpos($html, '/assets/national/year1.jpg') !== false,
+    '2025 appears BEFORE 2003 in reverse order' => (
+        ($pos2025 = strpos($html, '/assets/national/year28.jpg')) !== false
+        && ($pos2003 = strpos($html, '/assets/national/year1.jpg')) !== false
+        && $pos2025 < $pos2003
+    ),
 
     // SS 2 & SS 3 3-Column Grid of National Journey Cards
     '3-Column Grid present' => strpos($html, 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3') !== false,

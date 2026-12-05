@@ -8,45 +8,8 @@ $mapSec = $sections['national_map_showcase'] ?? [];
 $mapData = !empty($mapSec['content']) ? json_decode($mapSec['content'], true) : [];
 $heroBadge = $mapData['hero_badge'] ?? ($mapSec['subheading'] ?? 'Across India');
 
-// Fallback events if database is empty
-$displayEvents = !empty($events) ? $events : [
-    [
-        'id' => 1,
-        'event_type' => 'NATIONAL',
-        'title' => 'Delhi Republic Day National Cultural Conclave',
-        'festival_name' => 'Rashtriya Lok Utsav',
-        'country' => 'India',
-        'city' => 'New Delhi',
-        'year' => 2023,
-        'description' => 'Represented Gujarat state folk traditions with 40 child artists at the National Cultural Conclave in the presence of national dignitaries.',
-        'participants_count' => 40,
-        'cover_image_url' => '/assets/national/year1.jpg',
-    ],
-    [
-        'id' => 2,
-        'event_type' => 'NATIONAL',
-        'title' => 'All India Inter-State Folk Dance Festival',
-        'festival_name' => 'Surajkund Crafts & Folk Mela',
-        'country' => 'India',
-        'city' => 'Haryana',
-        'year' => 2022,
-        'description' => 'Award-winning Gujarati Garba and Bhavai dance showcase featuring intricate footwork and traditional brass headgear.',
-        'participants_count' => 32,
-        'cover_image_url' => '/assets/national/year2.jpg',
-    ],
-    [
-        'id' => 3,
-        'event_type' => 'NATIONAL',
-        'title' => 'Mumbai Cultural Conclave & Heritage Meet',
-        'festival_name' => 'Maharashtra Cultural Exchange',
-        'country' => 'India',
-        'city' => 'Mumbai',
-        'year' => 2019,
-        'description' => 'Grand folk presentation demonstrating unity in diversity through collaborative child performances.',
-        'participants_count' => 28,
-        'cover_image_url' => '/assets/national/year3.jpg',
-    ],
-];
+// Reverse-ordered National Journey fallback (2025 at top down to 2003 at bottom)
+$displayEvents = !empty($events) ? $events : \App\Services\NationalJourneyService::getDefaultEvents();
 ?>
 
 <div class="min-h-screen text-slate-900 relative overflow-hidden bg-white">
